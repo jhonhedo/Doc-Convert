@@ -52,13 +52,22 @@ server.listen(8089, async () => {
     { w: 1280, h: 800, name: 'desktop_1280px' }
   ];
 
+  const pages = [
+    { url: 'http://127.0.0.1:8089/index.html', prefix: 'unslop_index' },
+    { url: 'http://127.0.0.1:8089/tools.html', prefix: 'unslop_tools' },
+    { url: 'http://127.0.0.1:8089/split-pdf.html', prefix: 'unslop_split' }
+  ];
+
   try {
-    for (const vp of viewports) {
-      const outFile = path.join(targetDir, `step4_${vp.name}.png`);
-      const cmd = `"${chromePath}" --headless=new --no-sandbox --disable-gpu --user-data-dir="${tempProfile}" --window-size=${vp.w},${vp.h} --screenshot="${outFile}" http://127.0.0.1:8089/index.html`;
-      console.log(`Taking screenshot: ${vp.name} (${vp.w}x${vp.h})...`);
-      await runCmd(cmd);
-      console.log(`Saved: ${outFile}`);
+    for (const page of pages) {
+      for (const vp of viewports) {
+        if (page.prefix !== 'unslop_index' && vp.name !== 'desktop_1280px') continue;
+        const outFile = path.join(targetDir, `${page.prefix}_${vp.name}.png`);
+        const cmd = `"${chromePath}" --headless=new --no-sandbox --disable-gpu --user-data-dir="${tempProfile}" --window-size=${vp.w},${vp.h} --screenshot="${outFile}" ${page.url}`;
+        console.log(`Taking screenshot: ${page.prefix} ${vp.name} (${vp.w}x${vp.h})...`);
+        await runCmd(cmd);
+        console.log(`Saved: ${outFile}`);
+      }
     }
     console.log('All responsive screenshots captured successfully.');
   } catch (err) {
