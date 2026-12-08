@@ -1,316 +1,293 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rotate PDF Online - 90°, 180°, 270° Sheet Rotation | CADConvert</title>
-    <meta name="description" content="Rotate PDF pages and drawing sheets online. Orient landscape drawings, plan layouts, and blueprint sheets with 90°, 180°, or 270° rotation in volatile memory.">
-    <link rel="canonical" href="https://docconvert.net/rotate-pdf">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-
-    <!-- Open Graph Metadata -->
-    <meta property="og:title" content="Rotate PDF Online - 90°, 180°, 270° Sheet Rotation | CADConvert">
-    <meta property="og:description" content="Orient architectural drawings, plans, and blueprints. 100% vector retention in volatile RAM.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://docconvert.net/rotate-pdf">
-
-    <link rel="stylesheet" href="/styles.css?v=4">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rotate PDF Drawing Sheets (90°, 180°, 270°) | CADConvert</title>
+  <meta name="description" content="Permanently rotate sideways or upside-down CAD drawing sheets by 90°, 180°, or 270° for all or selected pages.">
+  <link rel="canonical" href="https://docconvert.net/rotate-pdf">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I rotate only specific pages?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter \"all\", \"odd\", \"even\", or a range such as \"1-3, 5\"."}},{"@type":"Question","name":"Does rotating affect print scale?","acceptedAnswer":{"@type":"Answer","text":"No. Page dimensions and vector coordinates remain untouched."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Rotate Drawing Sheets","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://docconvert.net/rotate-pdf","description":"Permanently rotate sideways or upside-down CAD drawing sheets by 90°, 180°, or 270° for all or selected pages."}</script>
 </head>
-<body class="blueprint-theme">
-    <div class="cad-bg-grid" aria-hidden="true"></div>
+<body>
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="CADConvert Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16L12 8L16 16"/><path d="M9.5 13.5h5"/></svg>
+      </span>
+      <span>CADConvert</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/dxf-to-pdf" class="nav-link">Converters</a>
+      <a href="/tools" class="nav-link is-active">Drawing set tools</a>
+      <a href="/tools#api-section" class="nav-link">REST API</a>
+      <a href="/privacy" class="nav-link">Privacy</a>
+    </nav>
+    <div class="trust-pill">
+      <span class="trust-dot" aria-hidden="true"></span>
+      <span>No sign-up · files never stored</span>
+    </div>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
 
-    <!-- Navigation Header -->
-    <header class="navbar site-header" role="banner">
-        <div class="nav-container">
-            <a href="/" class="brand-logo" id="brand-link" aria-label="CADConvert Homepage">
-                <div class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="3" width="26" height="26" rx="6" stroke="#00F0FF" stroke-width="2" stroke-dasharray="4 2"/>
-                        <path d="M8 24L16 8L24 24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="16" cy="8" r="2.5" fill="#00F0FF"/>
-                        <circle cx="8" cy="24" r="2.5" fill="#38BDF8"/>
-                        <circle cx="24" cy="24" r="2.5" fill="#38BDF8"/>
-                        <path d="M11 19H21" stroke="#00F0FF" stroke-width="2"/>
-                    </svg>
+<main>
+  <!-- 2. Hero -->
+  <section class="hero-wrap">
+    <div class="hero-grid-layer grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content fade">
+      <div class="news-pill">
+        <span class="news-badge">New</span>
+        <span>Lossless page rotation metadata · Selective pages</span>
+      </div>
+      <h1 class="hero-title">Rotate Drawing Sheets</h1>
+      <p class="hero-desc">Align sideways title blocks and upside-down plots by 90°, 180°, or 270° across all sheets or specific page ranges.</p>
+    </div>
+  </section>
+
+  <!-- 3. Tool Row -->
+  <section class="tool-section" id="tool-workspace" data-tool="rotate" aria-label="Rotate Drawing Sheets Workspace">
+    <div class="container">
+      <div class="tool-row">
+        <div class="upload-col">
+          <div class="beam">
+            <div class="beam-inner upload-card-inner">
+              <div id="drop-zone" class="drop">
+                <input type="file" id="file-input" class="sr-only" aria-label="Upload files" accept=".pdf">
+                <div class="cloud" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <span class="brand-subtitle">CAD &amp; PDF VECTOR SUITE</span>
+                <div class="drop-title">Drop a PDF drawing set here</div>
+                <div class="drop-limits">Supports .pdf up to 25 MB · Zero stream re-encoding</div>
+                <div class="drop-actions">
+                  
+                  <button type="button" id="btn-choose" class="btn btn-outline">Choose PDF file</button>
                 </div>
-            </a>
+              </div>
 
-            <button class="nav-menu-toggle" id="nav-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-
-            <nav class="nav-links" id="site-nav" aria-label="Main Navigation">
-                <div class="nav-cad-group">
-                    <a href="/dxf-to-pdf" class="nav-link nav-link-cad" title="Convert AutoCAD DXF drawings to Vector PDF">
-                        <span class="nav-badge-dxf">DXF</span>
-                        <span>DXF to PDF</span>
-                    </a>
-                    <a href="/dwg-to-pdf" class="nav-link nav-link-cad" title="Convert native DWG drawings to Vector PDF">
-                        <span class="nav-badge-dwg">DWG</span>
-                        <span>DWG to PDF</span>
-                    </a>
+              <div id="queue-block" class="queue-block" hidden>
+                <div class="queue-head">
+                  <span class="queue-label">Queue</span>
+                  <span id="queue-counter" class="queue-counter">0 of 0 done</span>
                 </div>
+                <div id="queue-rows" class="queue-rows"></div>
+              </div>
 
-                <div class="nav-dropdown" id="tools-dropdown">
-                    <button class="nav-dropdown-toggle active" aria-expanded="false" id="tools-dropdown-btn">
-                        <span>Drawing Set Tools</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                    <div class="nav-dropdown-menu" id="tools-dropdown-menu">
-                        <div class="dropdown-group-title">Drawing Set Tools</div>
-                        <a href="/merge-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Merge Drawing Sets</span>
-                                <span class="dropdown-item-desc">Combine multi-sheet blueprint sets</span>
-                            </div>
-                        </a>
-                        <a href="/split-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3v18M8 3v18"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Split &amp; Extract Sheets</span>
-                                <span class="dropdown-item-desc">Extract pages by range or output ZIP</span>
-                            </div>
-                        </a>
-                        <a href="/resize-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Resize &amp; Rescale Pages</span>
-                                <span class="dropdown-item-desc">Fit to A0–A4 or custom plot sizes</span>
-                            </div>
-                        </a>
-                        <a href="/rotate-pdf" class="dropdown-item active" aria-current="page">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Rotate Drawing Sheets</span>
-                                <span class="dropdown-item-desc">90°, 180°, 270° orientation fix</span>
-                            </div>
-                        </a>
-                        <a href="/stamp-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Approval &amp; Watermark Stamp</span>
-                                <span class="dropdown-item-desc">Vector text stamp &amp; date macros</span>
-                            </div>
-                        </a>
-                        <a href="/compress-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Compress for Portal Upload</span>
-                                <span class="dropdown-item-desc">Meet municipal permit upload limits</span>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/tools" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">All Tools Directory</span>
-                                <span class="dropdown-item-desc">Browse full utility suite</span>
-                            </div>
-                        </a>
-                    </div>
+              <div id="chain-bar" class="chain-bar" hidden>
+        <span class="chain-label">Next step:</span>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/stamp-pdf">Add stamp</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/merge-pdf">Merge sheets</button>
+      </div>
+
+              <div class="upload-footer">
+                <span class="memory-note">Processed in memory &middot; deleted after download</span>
+                <div class="footer-btns">
+                  <button type="button" id="btn-clear" class="btn btn-outline btn-sm" hidden>Clear</button>
+                  
                 </div>
-
-                <a href="/#api-section" class="nav-link">API</a>
-                <a href="/#faq-section" class="nav-link">FAQ</a>
-            </nav>
+              </div>
+            </div>
+          </div>
         </div>
-    </header>
 
-    <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero-section">
-            <div class="hero-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                <span>Drawing orientation tool</span>
-            </div>
-            <h1 class="hero-title">Rotate PDF Drawing Sheets</h1>
-            <p class="hero-subtitle">
-                Permanently align landscape drawings, plan layouts, and blueprint sheets with 90°, 180°, or 270° rotation.
-                Maintains <strong class="text-cyan">100% vector accuracy</strong> with zero re-encoding loss.
-            </p>
-        </section>
-
-        <!-- Rotate Interface -->
-        <section class="converter-wrapper" id="rotate-section" aria-label="PDF Rotate Utility">
-            <div class="converter-card" id="rotate-dropzone">
-                <div class="dropzone-content" id="rotate-empty-view">
-                    <div class="cad-crosshair-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="14" y="14" width="36" height="36" rx="4" stroke="#00F0FF" stroke-width="2"/>
-                            <path d="M48 18A22 22 0 1 0 54 36" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 2"/>
-                            <polyline points="54 28 54 36 46 36" stroke="#00F0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-
-                    <h2 class="drop-title">Select PDF Document to Rotate</h2>
-                    <p class="drop-desc">Drag and drop a PDF drawing set or click to browse</p>
-
-                    <div class="drop-buttons">
-                        <label for="rotate-input" class="btn btn-primary btn-lg" tabindex="0" role="button">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                            <span>Select PDF File</span>
-                        </label>
-                        <input type="file" id="rotate-input" accept=".pdf" style="display: none;">
-                    </div>
-
-                    <div class="drop-limits">
-                        <span>Max file size: 25 MB</span>
-                        <span class="dot-separator">•</span>
-                        <span>90° / 180° / 270° Rotation</span>
-                        <span class="dot-separator">•</span>
-                        <span>Instant &amp; Lossless</span>
-                    </div>
-                </div>
-
-                <!-- Active Rotate Options Container -->
-                <div class="compress-options-container" id="rotate-active-container" style="display: none;">
-                    <div class="compress-file-header">
-                        <div>
-                            <h3 id="rotate-file-display">document.pdf</h3>
-                            <span class="queue-size" id="rotate-file-orig-size">0 KB</span>
-                        </div>
-                        <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-rotate-remove">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
-                            <span>Change File</span>
-                        </button>
-                    </div>
-
-                    <!-- Rotation Angle Selection -->
-                    <div>
-                        <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-primary);">Select Rotation Angle</h4>
-                        <div class="compress-tiers-grid">
-                            <div class="compress-tier-card selected" data-rotate-angle="90">
-                                <span class="compress-tier-badge">Common</span>
-                                <div class="compress-tier-title">+90° Clockwise</div>
-                                <div class="compress-tier-desc">Converts portrait scans or layouts to standard landscape orientation.</div>
-                            </div>
-                            <div class="compress-tier-card" data-rotate-angle="180">
-                                <div class="compress-tier-title">180° Invert</div>
-                                <div class="compress-tier-desc">Flips upside-down sheets completely.</div>
-                            </div>
-                            <div class="compress-tier-card" data-rotate-angle="270">
-                                <div class="compress-tier-title">+270° (90° CCW)</div>
-                                <div class="compress-tier-desc">Rotates counter-clockwise for inverted landscape drawings.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Pages to Rotate -->
-                    <div style="margin-top: 1rem;">
-                        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">Apply to Sheets</h4>
-                        <input type="text" id="rotate-range-input" class="form-input" placeholder="e.g. all, odd, even, or 1,3" value="all" style="width: 100%; padding: 0.6rem 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-family: var(--font-mono);">
-                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
-                            <button type="button" class="btn btn-ghost btn-sm rotate-pill" data-range="all">All Sheets</button>
-                            <button type="button" class="btn btn-ghost btn-sm rotate-pill" data-range="odd">Odd Sheets</button>
-                            <button type="button" class="btn btn-ghost btn-sm rotate-pill" data-range="even">Even Sheets</button>
-                            <button type="button" class="btn btn-ghost btn-sm rotate-pill" data-range="1">First Sheet Only</button>
-                        </div>
-                    </div>
-
-                    <div style="text-align: center; margin-top: 1.25rem;">
-                        <button type="button" class="btn btn-primary btn-lg" id="btn-execute-rotate">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                            <span>Rotate Sheets Now</span>
-                        </button>
-                    </div>
-
-                    <!-- Result Box -->
-                    <div class="compression-result-card" id="rotate-result-box" style="display: none; margin-top: 1.5rem;">
-                        <h4 style="color: var(--cyan-primary); margin-bottom: 1rem; font-size: 1.1rem; text-align: center;">Rotation Completed Successfully!</h4>
-                        <div class="result-metrics-grid">
-                            <div class="result-metric">
-                                <div class="result-metric-label">Rotation</div>
-                                <div class="result-metric-val" id="res-rotate-angle">+90°</div>
-                            </div>
-                            <div class="result-metric">
-                                <div class="result-metric-label">Rotated Sheets</div>
-                                <div class="result-metric-val" id="res-rotate-count">0</div>
-                            </div>
-                            <div class="result-metric">
-                                <div class="result-metric-label">Total Sheets</div>
-                                <div class="result-metric-val" id="res-rotate-total">0</div>
-                            </div>
-                        </div>
-
-                        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.25rem;">
-                            <button type="button" class="btn btn-primary btn-md" id="btn-download-rotate">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                                <span>Download Rotated PDF</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer" role="contentinfo">
-        <div class="footer-container">
-            <div class="footer-col brand-col">
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <p class="footer-desc">Vector PDF conversion for AutoCAD DXF and DWG drawings, plus drawing-set tools for permit submissions. Files are processed in memory and never stored.</p>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Converters</h4>
-                <ul>
-                    <li><a href="/dxf-to-pdf">DXF to PDF</a></li>
-                    <li><a href="/dwg-to-pdf">DWG to PDF</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Drawing Set Tools</h4>
-                <ul>
-                    <li><a href="/merge-pdf">Merge Sheets</a></li>
-                    <li><a href="/split-pdf">Split Sheets</a></li>
-                    <li><a href="/resize-pdf">Resize Plot Size</a></li>
-                    <li><a href="/rotate-pdf">Rotate Sheets</a></li>
-                    <li><a href="/stamp-pdf">Approval Stamp</a></li>
-                    <li><a href="/compress-pdf">Compress for Portals</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="/privacy">Privacy Policy</a></li>
-                    <li><a href="/terms">Terms of Service</a></li>
-                    <li><a href="/#api-section">REST API Guide</a></li>
-                    <li><a href="mailto:support@docconvert.net">support@docconvert.net</a></li>
-                </ul>
-            </div>
+        <aside class="options-col" aria-label="Tool Options">
+          <div class="options-card lift">
+      <h2 class="options-title">Rotation options</h2>
+      <div class="opt-group">
+        <span class="opt-label">Rotation angle</span>
+        <div id="opt-rotate-angle" class="segmented" role="group" aria-label="Rotation angle">
+          <button type="button" class="seg-btn is-active" data-value="90" aria-pressed="true">+90° CW</button>
+          <button type="button" class="seg-btn" data-value="180" aria-pressed="false">180°</button>
+          <button type="button" class="seg-btn" data-value="270" aria-pressed="false">270° CCW</button>
         </div>
-        <div class="footer-bottom">
-            <div class="footer-bottom-container">
-                <span>&copy; 2026 CADConvert &middot; docconvert.net. All rights reserved.</span>
-                <span class="footer-tag">DXF &bull; DWG &bull; Vector PDF</span>
-            </div>
-        </div>
-    </footer>
+      </div>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-rotate-pages">Target pages</label>
+        <input type="text" id="opt-rotate-pages" class="opt-input" value="all" placeholder="all, odd, even, or 1-3,5">
+      </div>
+      <button type="button" id="btn-run-tool" class="btn btn-primary btn-full">Rotate sheets</button>
+    </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
-    <script src="/app.js?v=4"></script>
+  <!-- 4. Feature Line -->
+  <section class="container" aria-label="Key capabilities">
+    <div class="feature-line">
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>90° / 180° / 270° angles</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Supports all, odd, even, or ranges</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Lossless vector content</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Processed in memory</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Related Tools -->
+  <section class="section-block" aria-labelledby="related-heading">
+    <div class="container">
+      <h2 id="related-heading" class="section-heading">Related drawing set tools</h2>
+      <p class="section-sub">Chain your converted CAD sheets directly into layout, stamping, and portal optimization.</p>
+      <div class="related-grid">
+        <a href="/split-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-svg">ZIP</span>
+          </div>
+          <div class="tool-card-title">Split &amp; Extract Sheets</div>
+          <p class="tool-card-desc">Extract specific sheet ranges or burst multi-page sets into individual PDFs.</p>
+        </a>
+        <a href="/resize-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-resize">A1/A0</span>
+          </div>
+          <div class="tool-card-title">Resize Plans to A1/A0</div>
+          <p class="tool-card-desc">Rescale drawing sheets to ISO A0–A4 or custom dimensions without rasterizing.</p>
+        </a>
+        <a href="/merge-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">Merge Drawing Sets</div>
+          <p class="tool-card-desc">Combine architectural, structural, and MEP sheets into one submittal PDF.</p>
+        </a>
+        <a href="/stamp-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-svg">STAMP</span>
+          </div>
+          <div class="tool-card-title">Stamp for Approval</div>
+          <p class="tool-card-desc">Apply vector &quot;FOR APPROVAL&quot; stamps, dates, and sheet markers in memory.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Use Cases & Before/After -->
+  <section class="section-block" aria-labelledby="usecases-heading">
+    <div class="container">
+      <h2 id="usecases-heading" class="section-heading">When to rotate PDF sheets</h2>
+      <p class="section-sub">Fix orientation mismatches before merging or submitting a drawing package.</p>
+      <div class="usecases-grid">
+        <div class="usecase-card lift">
+          <span class="usecase-num">01</span>
+          <h3 class="usecase-title">Portrait-to-landscape plots</h3>
+          <p class="usecase-desc">Rotate CAD exports plotted sideways so title blocks read upright.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">02</span>
+          <h3 class="usecase-title">Selective sheet fixes</h3>
+          <p class="usecase-desc">Rotate only &quot;even&quot; or specific detail sheets without touching cover pages.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">03</span>
+          <h3 class="usecase-title">Pre-merge cleanup</h3>
+          <p class="usecase-desc">Standardize sheet orientation prior to combining a multi-discipline binder.</p>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-grid">
+          <div class="compare-frame">
+            <span class="compare-tag">BEFORE · 0° ORIENTATION</span>
+            <img src="/assets/before_rotate.png" alt="Sheet before rotation" width="520" height="220" loading="lazy">
+          </div>
+          <div class="compare-frame">
+            <span class="compare-tag">AFTER · +90° ROTATION</span>
+            <img src="/assets/after_rotate.png" alt="Sheet after 90 degree rotation" width="520" height="220" loading="lazy">
+          </div>
+        </div>
+        <p class="compare-caption">Updates page rotation cleanly without re-compressing vector geometry.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="section-block" aria-labelledby="faq-heading">
+    <div class="container faq-wrap">
+      <h2 id="faq-heading" class="section-heading" style="text-align:center;margin-bottom:24px;">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can I rotate only specific pages?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Yes. Enter &quot;all&quot;, &quot;odd&quot;, &quot;even&quot;, or a range such as &quot;1-3, 5&quot;.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Does rotating affect print scale?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">No. Page dimensions and vector coordinates remain untouched.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="preview-title">Sheet Preview</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="btn-preview-dl" class="btn btn-primary btn-sm">Download PDF</button>
+        <button type="button" id="btn-close-preview" class="icon-btn" aria-label="Close preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="preview-img" src="" alt="Converted PDF page preview">
+    </div>
+  </div>
+</div>
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <span>&copy; 2026 CADConvert · 100% in-memory CAD &amp; drawing set tools</span>
+    <div class="footer-links">
+      <a href="/tools">All tools</a>
+      <a href="/tools#api-section">REST API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<script src="/app.js"></script>
 </body>
 </html>

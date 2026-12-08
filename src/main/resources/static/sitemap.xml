@@ -2,73 +2,109 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://docconvert.net/</loc>
-        <lastmod>2026-10-24</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
         <loc>https://docconvert.net/dxf-to-pdf</loc>
-        <lastmod>2026-10-24</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>https://docconvert.net/dwg-to-pdf</loc>
-        <lastmod>2026-10-24</lastmod>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://docconvert.net/dxf-to-svg</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://docconvert.net/dwg-to-svg</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://docconvert.net/dxf-to-png</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://docconvert.net/dwg-to-png</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://docconvert.net/dxf-to-jpg</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://docconvert.net/dwg-to-dxf</loc>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>https://docconvert.net/merge-pdf</loc>
-        <lastmod>2026-10-24</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://docconvert.net/compress-pdf</loc>
-        <lastmod>2026-10-31</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://docconvert.net/split-pdf</loc>
-        <lastmod>2026-10-31</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://docconvert.net/resize-pdf</loc>
-        <lastmod>2026-10-31</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://docconvert.net/rotate-pdf</loc>
-        <lastmod>2026-10-31</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://docconvert.net/stamp-pdf</loc>
-        <lastmod>2026-10-31</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://docconvert.net/tools</loc>
-        <lastmod>2026-10-24</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>weekly</changefreq>
-        <priority>0.7</priority>
+        <priority>0.8</priority>
     </url>
     <url>
         <loc>https://docconvert.net/privacy</loc>
-        <lastmod>2026-11-16</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>
     <url>
         <loc>https://docconvert.net/terms</loc>
-        <lastmod>2026-11-16</lastmod>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>

@@ -1,434 +1,292 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Split PDF Online - Extract Pages & Drawing Sheets | CADConvert</title>
-    <meta name="description"
-        content="Split and extract PDF pages online. Extract drawing sheets by range (e.g. 1-3,5) into single files or an organized ZIP archive with zero disk retention.">
-    <link rel="canonical" href="https://docconvert.net/split-pdf">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-
-    <!-- Open Graph Metadata -->
-    <meta property="og:title" content="Split PDF Online - Extract Pages & Drawing Sheets | CADConvert">
-    <meta property="og:description"
-        content="Split PDF drawing sets and blueprints by page range. Download individual sheets as a ZIP archive with 100% vector fidelity in volatile RAM.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://docconvert.net/split-pdf">
-
-    <link rel="stylesheet" href="/styles.css?v=4">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Split &amp; Extract PDF Drawing Sheets | CADConvert</title>
+  <meta name="description" content="Extract specific sheet ranges (e.g. 1-3, 5) from a multi-page CAD drawing set or split every sheet into an organized ZIP archive.">
+  <link rel="canonical" href="https://docconvert.net/split-pdf">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What page range formats are supported?","acceptedAnswer":{"@type":"Answer","text":"Use comma-separated pages and ranges like \"1-3, 5, 8-10\", or leave blank when splitting all sheets to ZIP."}},{"@type":"Question","name":"What happens if I enter an out-of-bounds page number?","acceptedAnswer":{"@type":"Answer","text":"The server validates ranges against the PDF page count and returns a clear error message."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Split & Extract Drawing Sheets","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://docconvert.net/split-pdf","description":"Extract specific sheet ranges (e.g. 1-3, 5) from a multi-page CAD drawing set or split every sheet into an organized ZIP archive."}</script>
 </head>
+<body>
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="CADConvert Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16L12 8L16 16"/><path d="M9.5 13.5h5"/></svg>
+      </span>
+      <span>CADConvert</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/dxf-to-pdf" class="nav-link">Converters</a>
+      <a href="/tools" class="nav-link is-active">Drawing set tools</a>
+      <a href="/tools#api-section" class="nav-link">REST API</a>
+      <a href="/privacy" class="nav-link">Privacy</a>
+    </nav>
+    <div class="trust-pill">
+      <span class="trust-dot" aria-hidden="true"></span>
+      <span>No sign-up · files never stored</span>
+    </div>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
 
-<body class="blueprint-theme">
-    <div class="cad-bg-grid" aria-hidden="true"></div>
+<main>
+  <!-- 2. Hero -->
+  <section class="hero-wrap">
+    <div class="hero-grid-layer grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content fade">
+      <div class="news-pill">
+        <span class="news-badge">New</span>
+        <span>Extract custom ranges or burst all sheets to ZIP</span>
+      </div>
+      <h1 class="hero-title">Split &amp; Extract Drawing Sheets</h1>
+      <p class="hero-desc">Pull specific sheets from a multi-page drawing set by page range, or split every sheet into individual vector PDFs inside a ZIP archive.</p>
+    </div>
+  </section>
 
-    <!-- Navigation Header -->
-    <header class="navbar site-header" role="banner">
-        <div class="nav-container">
-            <a href="/" class="brand-logo" id="brand-link" aria-label="CADConvert Homepage">
-                <div class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="3" width="26" height="26" rx="6" stroke="#00F0FF" stroke-width="2"
-                            stroke-dasharray="4 2" />
-                        <path d="M8 24L16 8L24 24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"
-                            stroke-linejoin="round" />
-                        <circle cx="16" cy="8" r="2.5" fill="#00F0FF" />
-                        <circle cx="8" cy="24" r="2.5" fill="#38BDF8" />
-                        <circle cx="24" cy="24" r="2.5" fill="#38BDF8" />
-                        <path d="M11 19H21" stroke="#00F0FF" stroke-width="2" />
-                    </svg>
+  <!-- 3. Tool Row -->
+  <section class="tool-section" id="tool-workspace" data-tool="split" aria-label="Split &amp; Extract Drawing Sheets Workspace">
+    <div class="container">
+      <div class="tool-row">
+        <div class="upload-col">
+          <div class="beam">
+            <div class="beam-inner upload-card-inner">
+              <div id="drop-zone" class="drop">
+                <input type="file" id="file-input" class="sr-only" aria-label="Upload files" accept=".pdf">
+                <div class="cloud" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <span class="brand-subtitle">CAD &amp; PDF VECTOR SUITE</span>
+                <div class="drop-title">Drop a multi-page PDF set here</div>
+                <div class="drop-limits">Supports .pdf up to 25 MB · Outputs PDF or ZIP</div>
+                <div class="drop-actions">
+                  
+                  <button type="button" id="btn-choose" class="btn btn-outline">Choose PDF file</button>
                 </div>
-            </a>
+              </div>
 
-            <button class="nav-menu-toggle" id="nav-menu-toggle" aria-label="Open menu" aria-expanded="false"
-                aria-controls="site-nav">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    aria-hidden="true">
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <line x1="3" y1="12" x2="21" y2="12" />
-                    <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-            </button>
-
-            <nav class="nav-links" id="site-nav" aria-label="Main Navigation">
-                <div class="nav-cad-group">
-                    <a href="/dxf-to-pdf" class="nav-link nav-link-cad"
-                        title="Convert AutoCAD DXF drawings to Vector PDF">
-                        <span class="nav-badge-dxf">DXF</span>
-                        <span>DXF to PDF</span>
-                    </a>
-                    <a href="/dwg-to-pdf" class="nav-link nav-link-cad"
-                        title="Convert native DWG drawings to Vector PDF">
-                        <span class="nav-badge-dwg">DWG</span>
-                        <span>DWG to PDF</span>
-                    </a>
+              <div id="queue-block" class="queue-block" hidden>
+                <div class="queue-head">
+                  <span class="queue-label">Queue</span>
+                  <span id="queue-counter" class="queue-counter">0 of 0 done</span>
                 </div>
+                <div id="queue-rows" class="queue-rows"></div>
+              </div>
 
-                <div class="nav-dropdown" id="tools-dropdown">
-                    <button class="nav-dropdown-toggle active" aria-expanded="false" id="tools-dropdown-btn">
-                        <span>Drawing Set Tools</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                    </button>
-                    <div class="nav-dropdown-menu" id="tools-dropdown-menu">
-                        <div class="dropdown-group-title">Drawing Set Tools</div>
-                        <a href="/merge-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                                    <path d="M12 8v8M8 12h8" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Merge Drawing Sets</span>
-                                <span class="dropdown-item-desc">Combine multi-sheet blueprint sets</span>
-                            </div>
-                        </a>
-                        <a href="/split-pdf" class="dropdown-item active" aria-current="page">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M16 3v18M8 3v18" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Split &amp; Extract Sheets</span>
-                                <span class="dropdown-item-desc">Extract pages by range or output ZIP</span>
-                            </div>
-                        </a>
-                        <a href="/resize-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="15 3 21 3 21 9" />
-                                    <polyline points="9 21 3 21 3 15" />
-                                    <line x1="21" y1="3" x2="14" y2="10" />
-                                    <line x1="3" y1="21" x2="10" y2="14" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Resize &amp; Rescale Pages</span>
-                                <span class="dropdown-item-desc">Fit to A0–A4 or custom plot sizes</span>
-                            </div>
-                        </a>
-                        <a href="/rotate-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Rotate Drawing Sheets</span>
-                                <span class="dropdown-item-desc">90°, 180°, 270° orientation fix</span>
-                            </div>
-                        </a>
-                        <a href="/stamp-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Approval &amp; Watermark Stamp</span>
-                                <span class="dropdown-item-desc">Vector text stamp &amp; date macros</span>
-                            </div>
-                        </a>
-                        <a href="/compress-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="4 14 10 14 10 20" />
-                                    <polyline points="20 10 14 10 14 4" />
-                                    <line x1="14" y1="10" x2="21" y2="3" />
-                                    <line x1="3" y1="21" x2="10" y2="14" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Compress for Portal Upload</span>
-                                <span class="dropdown-item-desc">Meet municipal permit upload limits</span>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/tools" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="3" y="3" width="7" height="7" />
-                                    <rect x="14" y="3" width="7" height="7" />
-                                    <rect x="14" y="14" width="7" height="7" />
-                                    <rect x="3" y="14" width="7" height="7" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">All Tools Directory</span>
-                                <span class="dropdown-item-desc">Browse full utility suite</span>
-                            </div>
-                        </a>
-                    </div>
+              <div id="chain-bar" class="chain-bar" hidden>
+        <span class="chain-label">Next step:</span>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/resize-pdf" data-chain-size="a1">Resize extracted</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/stamp-pdf">Add stamp</button>
+      </div>
+
+              <div class="upload-footer">
+                <span class="memory-note">Processed in memory &middot; deleted after download</span>
+                <div class="footer-btns">
+                  <button type="button" id="btn-clear" class="btn btn-outline btn-sm" hidden>Clear</button>
+                  
                 </div>
-
-                <a href="/#api-section" class="nav-link">API</a>
-                <a href="/#faq-section" class="nav-link">FAQ</a>
-            </nav>
+              </div>
+            </div>
+          </div>
         </div>
-    </header>
 
-    <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero-section">
-            <div class="hero-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    aria-hidden="true">
-                    <circle cx="6" cy="6" r="3"></circle>
-                    <circle cx="6" cy="18" r="3"></circle>
-                    <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
-                    <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
-                    <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
-                </svg>
-                <span>Drawing set extractor</span>
-            </div>
-            <h1 class="hero-title">Split &amp; Extract PDF Pages</h1>
-            <p class="hero-subtitle">
-                Extract individual drawing sheets by range (e.g. 1-3,5) or package every sheet into an organized ZIP
-                archive.
-                Guarantees <strong class="text-cyan">100% vector linework</strong> and sheet dimensions with zero disk
-                retention.
-            </p>
-        </section>
-
-        <!-- Split Interface -->
-        <section class="converter-wrapper" id="split-section" aria-label="PDF Split Utility">
-            <div class="converter-card" id="split-dropzone">
-                <div class="dropzone-content" id="split-empty-view">
-                    <div class="cad-crosshair-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="12" y="12" width="40" height="40" rx="4" stroke="#00F0FF" stroke-width="2" />
-                            <line x1="32" y1="12" x2="32" y2="52" stroke="#38BDF8" stroke-width="2"
-                                stroke-dasharray="4 2" />
-                            <path d="M26 28L38 36M38 28L26 36" stroke="#00F0FF" stroke-width="2"
-                                stroke-linecap="round" />
-                        </svg>
-                    </div>
-
-                    <h2 class="drop-title">Select PDF Document to Split</h2>
-                    <p class="drop-desc">Drag and drop a PDF drawing set or click to browse</p>
-
-                    <div class="drop-buttons">
-                        <label for="split-input" class="btn btn-primary btn-lg" tabindex="0" role="button">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-                            </svg>
-                            <span>Select PDF File</span>
-                        </label>
-                        <input type="file" id="split-input" accept=".pdf" style="display: none;">
-                    </div>
-
-                    <div class="drop-limits">
-                        <span>Max file size: 25 MB</span>
-                        <span class="dot-separator">•</span>
-                        <span>Multi-sheet Drawings Supported</span>
-                        <span class="dot-separator">•</span>
-                        <span>Zero Disk Footprint</span>
-                    </div>
-                </div>
-
-                <!-- Active Split Options Container -->
-                <div class="compress-options-container" id="split-active-container" style="display: none;">
-                    <div class="compress-file-header">
-                        <div>
-                            <h3 id="split-file-display">document.pdf</h3>
-                            <span class="queue-size" id="split-file-orig-size">0 KB</span>
-                        </div>
-                        <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-split-remove">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <polyline points="3 6 5 6 21 6" />
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                            </svg>
-                            <span>Change File</span>
-                        </button>
-                    </div>
-
-                    <!-- Split Mode Selector -->
-                    <div>
-                        <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-primary);">Choose
-                            Extraction Mode</h4>
-                        <div class="compress-tiers-grid">
-                            <div class="compress-tier-card selected" data-split-mode="zip">
-                                <span class="compress-tier-badge">Recommended</span>
-                                <div class="compress-tier-title">Individual Sheets (ZIP)</div>
-                                <div class="compress-tier-desc">Splits selected sheets into separate individual PDF
-                                    files packaged inside an in-memory ZIP.</div>
-                            </div>
-                            <div class="compress-tier-card" data-split-mode="pdf">
-                                <div class="compress-tier-title">Extracted PDF</div>
-                                <div class="compress-tier-desc">Extracts selected sheets into a single, combined vector
-                                    PDF document.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Page Range Input -->
-                    <div style="margin-top: 1rem;">
-                        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">Specify Page
-                            Range</h4>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <input type="text" id="split-range-input" class="form-input" placeholder="e.g. 1-3,5 or all"
-                                value="all"
-                                style="flex: 1; padding: 0.6rem 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-family: var(--font-mono);">
-                        </div>
-                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
-                            <button type="button" class="btn btn-ghost btn-sm range-pill" data-range="all">All
-                                Sheets</button>
-                            <button type="button" class="btn btn-ghost btn-sm range-pill" data-range="1">Sheet 1
-                                Only</button>
-                            <button type="button" class="btn btn-ghost btn-sm range-pill" data-range="1-3">Sheets
-                                1–3</button>
-                            <button type="button" class="btn btn-ghost btn-sm range-pill" data-range="odd">Odd
-                                Sheets</button>
-                            <button type="button" class="btn btn-ghost btn-sm range-pill" data-range="even">Even
-                                Sheets</button>
-                        </div>
-                    </div>
-
-                    <div style="text-align: center; margin-top: 1.25rem;">
-                        <button type="button" class="btn btn-primary btn-lg" id="btn-execute-split">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M16 3v18M8 3v18" />
-                            </svg>
-                            <span>Split / Extract Now</span>
-                        </button>
-                    </div>
-
-                    <!-- Result Box -->
-                    <div class="compression-result-card" id="split-result-box"
-                        style="display: none; margin-top: 1.5rem;">
-                        <h4
-                            style="color: var(--cyan-primary); margin-bottom: 1rem; font-size: 1.1rem; text-align: center;">
-                            Extraction Completed Successfully!</h4>
-                        <div class="result-metrics-grid">
-                            <div class="result-metric">
-                                <div class="result-metric-label">Extracted Sheets</div>
-                                <div class="result-metric-val" id="res-split-count">0</div>
-                            </div>
-                            <div class="result-metric">
-                                <div class="result-metric-label">Output Format</div>
-                                <div class="result-metric-val" id="res-split-format">ZIP</div>
-                            </div>
-                            <div class="result-metric">
-                                <div class="result-metric-label">File Size</div>
-                                <div class="result-metric-val" id="res-split-size">0 KB</div>
-                            </div>
-                        </div>
-
-                        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.25rem;">
-                            <button type="button" class="btn btn-primary btn-md" id="btn-download-split">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                                </svg>
-                                <span>Download Extracted Files</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- How It Works Section -->
-        <section class="section" id="how-it-works">
-            <div class="section-header">
-                <span class="section-tag">WORKFLOW</span>
-                <h2 class="section-title">How to Split PDF Drawing Sets</h2>
-                <p class="section-subtitle">Effortlessly isolate plan sheets, detail pages, or appendices.</p>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">1</div>
-                    <h3 class="feature-title">Upload Drawing Set</h3>
-                    <p class="feature-desc">Select any multi-page PDF document or blueprint set up to 25 MB. Runs in
-                        volatile RAM.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">2</div>
-                    <h3 class="feature-title">Enter Page Ranges</h3>
-                    <p class="feature-desc">Specify comma-separated sheets and ranges (e.g. 1-3,5) or choose individual
-                        extraction to ZIP.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">3</div>
-                    <h3 class="feature-title">Download Instantly</h3>
-                    <p class="feature-desc">Download single sheets or clean ZIP archive immediately. 100% vector
-                        linework and rotations preserved.</p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer" role="contentinfo">
-        <div class="footer-container">
-            <div class="footer-col brand-col">
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <p class="footer-desc">Vector PDF conversion for AutoCAD DXF and DWG drawings, plus drawing-set
-                        tools for permit submissions. Files are processed in memory and never stored.</p>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Converters</h4>
-                <ul>
-                    <li><a href="/dxf-to-pdf">DXF to PDF</a></li>
-                    <li><a href="/dwg-to-pdf">DWG to PDF</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Drawing Set Tools</h4>
-                <ul>
-                    <li><a href="/merge-pdf">Merge Sheets</a></li>
-                    <li><a href="/split-pdf">Split Sheets</a></li>
-                    <li><a href="/resize-pdf">Resize Plot Size</a></li>
-                    <li><a href="/rotate-pdf">Rotate Sheets</a></li>
-                    <li><a href="/stamp-pdf">Approval Stamp</a></li>
-                    <li><a href="/compress-pdf">Compress for Portals</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="/privacy">Privacy Policy</a></li>
-                    <li><a href="/terms">Terms of Service</a></li>
-                    <li><a href="/#api-section">REST API Guide</a></li>
-                    <li><a href="mailto:support@docconvert.net">support@docconvert.net</a></li>
-                </ul>
-            </div>
+        <aside class="options-col" aria-label="Tool Options">
+          <div class="options-card lift">
+      <h2 class="options-title">Extraction options</h2>
+      <div class="opt-group">
+        <span class="opt-label">Output mode</span>
+        <div id="opt-split-mode" class="segmented" role="group" aria-label="Split mode">
+          <button type="button" class="seg-btn is-active" data-value="extract" aria-pressed="true">Extract PDF</button>
+          <button type="button" class="seg-btn" data-value="split_zip" aria-pressed="false">Split to ZIP</button>
         </div>
-        <div class="footer-bottom">
-            <div class="footer-bottom-container">
-                <span>&copy; 2026 CADConvert &middot; docconvert.net. All rights reserved.</span>
-                <span class="footer-tag">DXF &bull; DWG &bull; Vector PDF</span>
-            </div>
-        </div>
-    </footer>
+      </div>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-split-pages">Sheet range</label>
+        <input type="text" id="opt-split-pages" class="opt-input" value="1-3, 5" placeholder="e.g. 1-3, 5 (blank = all)">
+      </div>
+      <button type="button" id="btn-run-tool" class="btn btn-primary btn-full">Split drawing set</button>
+    </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
-    <script src="/app.js?v=4"></script>
+  <!-- 4. Feature Line -->
+  <section class="container" aria-label="Key capabilities">
+    <div class="feature-line">
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Range syntax (1-3, 5)</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Single-sheet ZIP export</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Keeps vector precision</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Instant in-memory split</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Related Tools -->
+  <section class="section-block" aria-labelledby="related-heading">
+    <div class="container">
+      <h2 id="related-heading" class="section-heading">Related drawing set tools</h2>
+      <p class="section-sub">Chain your converted CAD sheets directly into layout, stamping, and portal optimization.</p>
+      <div class="related-grid">
+        <a href="/merge-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">Merge Drawing Sets</div>
+          <p class="tool-card-desc">Combine architectural, structural, and MEP sheets into one submittal PDF.</p>
+        </a>
+        <a href="/rotate-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">90°</span>
+          </div>
+          <div class="tool-card-title">Rotate Drawing Sheets</div>
+          <p class="tool-card-desc">Fix sideways title blocks and align landscape sheets in 90° increments.</p>
+        </a>
+        <a href="/resize-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-resize">A1/A0</span>
+          </div>
+          <div class="tool-card-title">Resize Plans to A1/A0</div>
+          <p class="tool-card-desc">Rescale drawing sheets to ISO A0–A4 or custom dimensions without rasterizing.</p>
+        </a>
+        <a href="/stamp-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-svg">STAMP</span>
+          </div>
+          <div class="tool-card-title">Stamp for Approval</div>
+          <p class="tool-card-desc">Apply vector &quot;FOR APPROVAL&quot; stamps, dates, and sheet markers in memory.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Use Cases & Before/After -->
+  <section class="section-block" aria-labelledby="usecases-heading">
+    <div class="container">
+      <h2 id="usecases-heading" class="section-heading">When to split drawing sets</h2>
+      <p class="section-sub">Distribute only the relevant sheets to trades or subcontractors.</p>
+      <div class="usecases-grid">
+        <div class="usecase-card lift">
+          <span class="usecase-num">01</span>
+          <h3 class="usecase-title">Trade-specific packages</h3>
+          <p class="usecase-desc">Extract only structural or electrical sheets from a full architectural set.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">02</span>
+          <h3 class="usecase-title">Submittal revisions</h3>
+          <p class="usecase-desc">Pull a single updated sheet to stamp and re-issue without sending the whole binder.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">03</span>
+          <h3 class="usecase-title">Sheet-by-sheet archiving</h3>
+          <p class="usecase-desc">Burst a 50-page drawing binder into numbered individual PDFs in one ZIP.</p>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-grid">
+          <div class="compare-frame">
+            <span class="compare-tag">SOURCE · MULTI-SHEET BINDER</span>
+            <img src="/assets/merged_preview.png" alt="Multi-sheet PDF binder" width="520" height="220" loading="lazy">
+          </div>
+          <div class="compare-frame">
+            <span class="compare-tag">EXTRACTED · INDIVIDUAL SHEET</span>
+            <img src="/assets/before_a4.png" alt="Extracted single vector sheet" width="520" height="220" loading="lazy">
+          </div>
+        </div>
+        <p class="compare-caption">Extracted sheets preserve original fonts, dimensions, and vector strokes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="section-block" aria-labelledby="faq-heading">
+    <div class="container faq-wrap">
+      <h2 id="faq-heading" class="section-heading" style="text-align:center;margin-bottom:24px;">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What page range formats are supported?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Use comma-separated pages and ranges like &quot;1-3, 5, 8-10&quot;, or leave blank when splitting all sheets to ZIP.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What happens if I enter an out-of-bounds page number?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">The server validates ranges against the PDF page count and returns a clear error message.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="preview-title">Sheet Preview</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="btn-preview-dl" class="btn btn-primary btn-sm">Download PDF</button>
+        <button type="button" id="btn-close-preview" class="icon-btn" aria-label="Close preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="preview-img" src="" alt="Converted PDF page preview">
+    </div>
+  </div>
+</div>
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <span>&copy; 2026 CADConvert · 100% in-memory CAD &amp; drawing set tools</span>
+    <div class="footer-links">
+      <a href="/tools">All tools</a>
+      <a href="/tools#api-section">REST API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<script src="/app.js"></script>
 </body>
-
 </html>

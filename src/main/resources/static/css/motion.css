@@ -1,0 +1,39 @@
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--ang:360deg}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+
+/* rotating light around the upload card */
+.beam{position:relative;border-radius:var(--radius-lg);padding:1px;
+  background:conic-gradient(from var(--ang),var(--border) 0deg,var(--border) 260deg,var(--primary-300) 310deg,var(--primary) 340deg,var(--border) 360deg);
+  animation:spin 5s linear infinite;box-shadow:0 24px 60px -28px rgba(37,99,235,.35)}
+.beam > .beam-inner{background:var(--card);border-radius:calc(var(--radius-lg) - 1px)}
+
+/* faint engineering grid behind the hero, fading out */
+.grid-bg{background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 40%,transparent 100%);
+  mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 40%,transparent 100%)}
+
+.fade{animation:up .7s var(--ease-out) both}
+.lift{transition:transform .35s var(--ease-out),box-shadow .35s,border-color .35s}
+.lift:hover{transform:translateY(-4px);box-shadow:0 12px 32px -12px rgba(24,24,27,.18);border-color:var(--border-strong)}
+.btn{transition:transform .15s ease,box-shadow .25s,background-color .25s,filter .25s;cursor:pointer}
+.btn:hover{filter:brightness(1.08);box-shadow:0 6px 20px -6px rgba(37,99,235,.55)}
+.btn:active{transform:scale(.96)}
+.drop{transition:background-color .3s,border-color .3s,transform .3s var(--ease-out)}
+.drop:hover,.drop.is-dragover{background-color:var(--primary-50);border-color:var(--primary);transform:scale(1.005)}
+.drop:hover .cloud,.drop.is-dragover .cloud{animation:floaty 1.4s ease-in-out infinite}
+.row{animation:up .5s var(--ease-out) both;transition:background-color .2s}
+.row:hover{background-color:var(--subtle)}
+.bar{transition:width .45s var(--ease-out);background:linear-gradient(90deg,var(--primary),var(--primary-300),var(--primary));
+  background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+.tick{animation:pop .45s var(--ease-spring) both}
+.knob{transition:transform .35s var(--ease-spring)} .track{transition:background-color .3s}
+.lift:hover .arrow{transform:translateX(4px)} .arrow{transition:transform .3s var(--ease-out)}
+details summary{list-style:none;cursor:pointer} details summary::-webkit-details-marker{display:none}
+details[open] .plus{transform:rotate(45deg)} .plus{transition:transform .3s var(--ease-out)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

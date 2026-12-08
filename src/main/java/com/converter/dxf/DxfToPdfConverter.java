@@ -7,6 +7,10 @@ import com.converter.dxf.math.EllipseConverter;
 import com.converter.dxf.math.SplineEvaluator;
 import com.converter.dxf.math.Vector3D;
 import com.converter.dxf.parser.DxfTokenizer;
+import com.converter.dxf.render.CadConversionOptions;
+import com.converter.dxf.render.CadRenderTarget;
+import com.converter.dxf.render.Graphics2DRenderTarget;
+import com.converter.dxf.render.SvgRenderTarget;
 import com.converter.dxf.render.dim.DxfDimensionHelper;
 import com.converter.dxf.render.hatch.DynamicHatchRuleEngine;
 import com.converter.dxf.render.hatch.HatchPatternGenerator;
@@ -151,12 +155,15 @@ public class DxfToPdfConverter {
 
     public interface DxfShape {
         Rectangle2D getBounds();
+        default String getLayerName() { return "0"; }
         void render(PDPageContentStream cs, AffineTransform xform, double scale) throws IOException;
         default void render(PDPageContentStream cs, AffineTransform xform, double scale, Color inheritedColor) throws IOException {
             render(cs, xform, scale);
         }
         default void render(PDDocument document, PDPageContentStream cs, AffineTransform xform, double scale, Color inheritedColor) throws IOException {
             render(cs, xform, scale, inheritedColor);
+        }
+        default void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
         }
     }
 
@@ -251,6 +258,13 @@ public class DxfToPdfConverter {
             cs.drawImage(cachedPdImage, pdfMatrix);
             cs.restoreGraphicsState();
         }
+
+        @Override
+        public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+            if (image != null) {
+                target.drawRasterImage(image, localMatrix, xform);
+            }
+        }
     }
 
     public static void convertFile(File dxfFile, File pdfFile) throws IOException {
@@ -292,6 +306,115 @@ public class DxfToPdfConverter {
             doc.save(baos);
             return baos.toByteArray();
         }
+    }
+
+    public static String convertToSvg(String dxfContent, CadConversionOptions options) throws IOException {
+        CadConversionOptions opts = options != null ? options : new CadConversionOptions();
+        ParsedDrawing parsed = parseAndPrepare(dxfContent, opts, null);
+        SvgRenderTarget svg = new SvgRenderTarget(parsed.renderBounds, opts);
+        AffineTransform xf = svg.createWorldToSvgTransform(parsed.renderBounds);
+        walkShapes(parsed.shapes, svg, xf);
+        return svg.toSvgString();
+    }
+
+    public static byte[] convertToPng(String dxfContent, CadConversionOptions options) throws IOException {
+        CadConversionOptions opts = options != null ? options : new CadConversionOptions();
+        ParsedDrawing parsed = parseAndPrepare(dxfContent, opts, null);
+        Graphics2DRenderTarget g2d = new Graphics2DRenderTarget(parsed.renderBounds, opts, false);
+        AffineTransform xf = g2d.createWorldToPixelTransform(parsed.renderBounds);
+        walkShapes(parsed.shapes, g2d, xf);
+        return g2d.toPngBytes();
+    }
+
+    public static byte[] convertToJpg(String dxfContent, CadConversionOptions options) throws IOException {
+        CadConversionOptions opts = options != null ? options : new CadConversionOptions();
+        ParsedDrawing parsed = parseAndPrepare(dxfContent, opts, null);
+        Graphics2DRenderTarget g2d = new Graphics2DRenderTarget(parsed.renderBounds, opts, true);
+        AffineTransform xf = g2d.createWorldToPixelTransform(parsed.renderBounds);
+        walkShapes(parsed.shapes, g2d, xf);
+        return g2d.toJpgBytes();
+    }
+
+    private static void walkShapes(List<DxfShape> shapes, CadRenderTarget target, AffineTransform xf) throws IOException {
+        for (DxfShape shape : shapes) {
+            String layer = shape.getLayerName();
+            target.beginLayer(layer);
+            shape.renderTo(target, xf, null);
+            target.endLayer();
+        }
+    }
+
+    private static final class ParsedDrawing {
+        final List<DxfShape> shapes;
+        final Rectangle2D renderBounds;
+        ParsedDrawing(List<DxfShape> shapes, Rectangle2D renderBounds) {
+            this.shapes = shapes;
+            this.renderBounds = renderBounds;
+        }
+    }
+
+    private static ParsedDrawing parseAndPrepare(String dxfContent, CadConversionOptions opts, File baseDir) throws IOException {
+        DynamicHatchRuleEngine engine = opts.getHatchEngine();
+        List<DxfTokenizer.Group> groups = DxfTokenizer.tokenize(dxfContent);
+
+        double extMinX = Double.NaN, extMinY = Double.NaN, extMaxX = Double.NaN, extMaxY = Double.NaN;
+        for (int i = 0; i < groups.size(); i++) {
+            DxfTokenizer.Group g = groups.get(i);
+            if (g.code() == 9 && "$EXTMIN".equalsIgnoreCase(g.value())) {
+                while (i + 1 < groups.size() && groups.get(i + 1).code() != 9 && groups.get(i + 1).code() != 0) {
+                    i++;
+                    if (groups.get(i).code() == 10) extMinX = groups.get(i).asDouble();
+                    if (groups.get(i).code() == 20) extMinY = groups.get(i).asDouble();
+                }
+            }
+            if (g.code() == 9 && "$EXTMAX".equalsIgnoreCase(g.value())) {
+                while (i + 1 < groups.size() && groups.get(i + 1).code() != 9 && groups.get(i + 1).code() != 0) {
+                    i++;
+                    if (groups.get(i).code() == 10) extMaxX = groups.get(i).asDouble();
+                    if (groups.get(i).code() == 20) extMaxY = groups.get(i).asDouble();
+                }
+            }
+            if (g.code() == 0 && "ENDSEC".equalsIgnoreCase(g.value())) {
+                break;
+            }
+        }
+
+        Map<String, LayerInfo> layerTable = parseLayers(groups);
+        Map<String, ImageDef> imageDefs = parseImageDefs(groups);
+        Map<String, BlockDef> blockTable = parseBlocks(groups, layerTable, engine, imageDefs, baseDir);
+        List<DxfShape> rawShapes = parseEntitiesSection(groups, layerTable, blockTable, engine, imageDefs, baseDir);
+
+        List<DxfShape> shapes = new ArrayList<>(rawShapes.size());
+        for (DxfShape s : rawShapes) {
+            if (opts.isLayerIncluded(s.getLayerName())) {
+                shapes.add(s);
+            }
+        }
+
+        Rectangle2D totalBounds = null;
+        for (DxfShape shape : shapes) {
+            Rectangle2D b = shape.getBounds();
+            if (b != null && !b.isEmpty() && !Double.isInfinite(b.getWidth()) && !Double.isNaN(b.getWidth())) {
+                if (totalBounds == null) {
+                    totalBounds = new Rectangle2D.Double(b.getX(), b.getY(), b.getWidth(), b.getHeight());
+                } else {
+                    totalBounds.add(b);
+                }
+            }
+        }
+
+        Rectangle2D renderBounds = totalBounds;
+        if (!Double.isNaN(extMinX) && !Double.isNaN(extMaxX) && extMaxX > extMinX && extMaxY > extMinY) {
+            if (totalBounds == null || totalBounds.isEmpty()
+                    || totalBounds.getWidth() > (extMaxX - extMinX) * 2.0
+                    || totalBounds.getHeight() > (extMaxY - extMinY) * 2.0) {
+                renderBounds = new Rectangle2D.Double(extMinX, extMinY, extMaxX - extMinX, extMaxY - extMinY);
+            }
+        }
+        if (renderBounds == null || renderBounds.isEmpty()) {
+            renderBounds = new Rectangle2D.Double(0, 0, 100, 100);
+        }
+        return new ParsedDrawing(shapes, renderBounds);
     }
 
     public static PDDocument convertToPdfDocument(String dxfContent) throws IOException {
@@ -1384,12 +1507,15 @@ public class DxfToPdfConverter {
                 || insideDimensionBlock
                 || uLayer.contains("DIM")
                 || uLayer.contains("DIST_EXIT");
+        final String entityLayerName = (layerName == null || layerName.trim().isEmpty()) ? "0" : layerName.trim();
         final float finalStrokeWidth = resolveEffectiveStrokeWidth(lineweight, layerWeight, isDim, layerName);
+        final double finalWidthMm = isDim ? 0.13 : DxfLineweight.toMillimeters(lineweight, layerWeight, -1);
 
         switch (type) {
             case "LINE": {
                 final double fx1 = x1, fy1 = y1, fx2 = x2, fy2 = y2;
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     public Rectangle2D getBounds() {
                         Path2D.Double p = new Path2D.Double();
                         p.moveTo(fx1, fy1);
@@ -1409,11 +1535,20 @@ public class DxfToPdfConverter {
                         cs.lineTo((float) p2.getX(), (float) p2.getY());
                         cs.stroke();
                     }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        Path2D.Double p = new Path2D.Double();
+                        p.moveTo(fx1, fy1);
+                        p.lineTo(fx2, fy2);
+                        target.drawPath(p, xform, strokeColor, finalWidthMm);
+                    }
                 };
             }
             case "POINT": {
                 final double px = x1, py = y1;
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     public Rectangle2D getBounds() { return new Rectangle2D.Double(px, py, 0.1, 0.1); }
                     public void render(PDPageContentStream cs, AffineTransform xform, double scale) throws IOException {
                         render(cs, xform, scale, null);
@@ -1430,11 +1565,20 @@ public class DxfToPdfConverter {
                         cs.lineTo((float) p.getX(), (float) p.getY() + s);
                         cs.stroke();
                     }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        Path2D.Double p = new Path2D.Double();
+                        p.moveTo(px - 0.5, py); p.lineTo(px + 0.5, py);
+                        p.moveTo(px, py - 0.5); p.lineTo(px, py + 0.5);
+                        target.drawPath(p, xform, strokeColor, finalWidthMm);
+                    }
                 };
             }
             case "CIRCLE": {
                 final double cx = x1, cy = y1, radius = r;
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     public Rectangle2D getBounds() {
                         return new Rectangle2D.Double(cx - radius, cy - radius, radius * 2, radius * 2);
                     }
@@ -1450,11 +1594,19 @@ public class DxfToPdfConverter {
                         emitPath(cs, path, xform);
                         cs.stroke();
                     }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        Path2D.Double path = new Path2D.Double();
+                        BulgeConverter.appendArcToBezier(path, cx, cy, radius, 0, 2 * Math.PI);
+                        target.drawPath(path, xform, strokeColor, finalWidthMm);
+                    }
                 };
             }
             case "ARC": {
                 final double cx = x1, cy = y1, radius = r, sa = startA, ea = endA;
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     private Path2D.Double createPath() {
                         double startRad = Math.toRadians(sa);
                         double endRad = Math.toRadians(ea);
@@ -1477,6 +1629,11 @@ public class DxfToPdfConverter {
                         Path2D.Double path = createPath();
                         emitPath(cs, path, xform);
                         cs.stroke();
+                    }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        target.drawPath(createPath(), xform, strokeColor, finalWidthMm);
                     }
                 };
             }
@@ -1519,6 +1676,7 @@ public class DxfToPdfConverter {
                         : null;
 
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     private Path2D.Double createPath() {
                         Path2D.Double p = new Path2D.Double();
                         if (pts.isEmpty()) return p;
@@ -1576,6 +1734,17 @@ public class DxfToPdfConverter {
                         emitPath(cs, p, xform);
                         cs.stroke();
                     }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Path2D.Double p = createPath();
+                        if (polyHatchColor != null && closed) {
+                            target.fillPath(p, xform, polyHatchColor, true);
+                        } else if (columnPoly && closed) {
+                            target.fillPath(p, xform, Color.BLACK, true);
+                        }
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        target.drawPath(p, xform, strokeColor, finalWidthMm);
+                    }
                 };
             }
             case "SOLID": {
@@ -1596,6 +1765,7 @@ public class DxfToPdfConverter {
                 final Point2D.Double p2 = new Point2D.Double(sx2, sy2);
                 final Point2D.Double p3 = new Point2D.Double(sx3, sy3);
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     public Rectangle2D getBounds() {
                         return DxfSolidHelper.createSolidPath(p0, p1, p2, p3).getBounds2D();
                     }
@@ -1607,6 +1777,11 @@ public class DxfToPdfConverter {
                         cs.setNonStrokingColor(fillColor);
                         emitPath(cs, DxfSolidHelper.createSolidPath(p0, p1, p2, p3), xform);
                         cs.fill();
+                    }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color fillColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        target.fillPath(DxfSolidHelper.createSolidPath(p0, p1, p2, p3), xform, fillColor, false);
                     }
                 };
             }
@@ -1658,6 +1833,7 @@ public class DxfToPdfConverter {
                         : null;
 
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     public Rectangle2D getBounds() { return hatchPath.getBounds2D(); }
                     public void render(PDPageContentStream cs, AffineTransform xform, double scale) throws IOException {
                         render(cs, xform, scale, null);
@@ -1723,12 +1899,24 @@ public class DxfToPdfConverter {
                             cs.restoreGraphicsState();
                         }
                     }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        if (solid) {
+                            Color fillColor = (bgHatchColor != null) ? bgHatchColor : ((isByBlock && inheritedColor != null) ? inheritedColor : finalColor);
+                            target.fillPath(hatchPath, xform, fillColor, true);
+                        } else {
+                            List<Line2D.Double> lines = HatchPatternGenerator.generatePatternLines(hatchPath.getBounds2D(), angle, sc, false, spacing);
+                            Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                            target.drawHatchLines(hatchPath, lines, xform, strokeColor, 0.15, false);
+                        }
+                    }
                 };
             }
             case "ELLIPSE": {
                 final double cx = x1, cy = y1, mdx = majorDx, mdy = majorDy, ratio = minorRatio;
                 final double startP = startA, endP = (endA == 360 ? 2 * Math.PI : endA);
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     public Rectangle2D getBounds() {
                         return EllipseConverter.createEllipsePath(cx, cy, mdx, mdy, ratio, startP, endP).getBounds2D();
                     }
@@ -1742,6 +1930,50 @@ public class DxfToPdfConverter {
                         Path2D.Double path = EllipseConverter.createEllipsePath(cx, cy, mdx, mdy, ratio, startP, endP);
                         emitPath(cs, path, xform);
                         cs.stroke();
+                    }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        target.drawPath(EllipseConverter.createEllipsePath(cx, cy, mdx, mdy, ratio, startP, endP), xform, strokeColor, finalWidthMm);
+                    }
+                };
+            }
+            case "SPLINE": {
+                boolean splineClosed = false;
+                List<Vector3D> ctrlPts = new ArrayList<>();
+                double lastX = 0, lastY = 0, lastZ = 0;
+                boolean hasX = false;
+                for (DxfTokenizer.Group g : groups) {
+                    if (g.code() == 70 && (g.asInt() & 1) != 0) splineClosed = true;
+                    if (g.code() == 10) {
+                        if (hasX) ctrlPts.add(new Vector3D(lastX, lastY, lastZ));
+                        lastX = g.asDouble(); lastY = 0; lastZ = 0; hasX = true;
+                    } else if (g.code() == 20 && hasX) {
+                        lastY = g.asDouble();
+                    } else if (g.code() == 30 && hasX) {
+                        lastZ = g.asDouble();
+                    }
+                }
+                if (hasX) ctrlPts.add(new Vector3D(lastX, lastY, lastZ));
+                final Path2D.Double splinePath = SplineEvaluator.evaluateSpline(splineDegree, splineKnots, ctrlPts, null, splineClosed);
+                if (splinePath.getPathIterator(null).isDone()) return null;
+                return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
+                    public Rectangle2D getBounds() { return splinePath.getBounds2D(); }
+                    public void render(PDPageContentStream cs, AffineTransform xform, double scale) throws IOException {
+                        render(cs, xform, scale, null);
+                    }
+                    public void render(PDPageContentStream cs, AffineTransform xform, double scale, Color inheritedColor) throws IOException {
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        cs.setStrokingColor(strokeColor);
+                        cs.setLineWidth(finalStrokeWidth);
+                        emitPath(cs, splinePath, xform);
+                        cs.stroke();
+                    }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color strokeColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        target.drawPath(splinePath, xform, strokeColor, finalWidthMm);
                     }
                 };
             }
@@ -1771,6 +2003,7 @@ public class DxfToPdfConverter {
                 final Point2D.Double anchor = initialAnchor;
 
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     public Rectangle2D getBounds() {
                         double maxW = 0.0;
                         for (String l : lines) maxW = Math.max(maxW, l.length() * h * 0.55);
@@ -1842,6 +2075,21 @@ public class DxfToPdfConverter {
                             }
                         }
                     }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        Color textColor = (isByBlock && inheritedColor != null) ? inheritedColor : finalColor;
+                        for (int lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+                            String cleanLine = lines[lineIdx].replaceAll("[^\\x20-\\x7E]", "?");
+                            if (cleanLine.isEmpty()) continue;
+                            double lineWidth = cleanLine.length() * h * 0.55;
+                            Point2D.Double offset = "TEXT".equals(type)
+                                    ? TextAlignmentHelper.calculateTextOffset(textHAlign, textVAlign, lineWidth, h)
+                                    : TextAlignmentHelper.calculateMTextBaselineOffset(textAttachment, lineWidth, h, lines.length, lineIdx);
+                            double worldX = anchor.x + offset.x * cos - offset.y * sin;
+                            double worldY = anchor.y + offset.x * sin + offset.y * cos;
+                            target.drawText(cleanLine, worldX, worldY, h, rad, xform, textColor);
+                        }
+                    }
                 };
             }
             case "INSERT":
@@ -1869,6 +2117,7 @@ public class DxfToPdfConverter {
                 final int blockColorAci = colorAci;
 
                 return new DxfShape() {
+                    @Override public String getLayerName() { return entityLayerName; }
                     private AffineTransform getLocalMatrix() {
                         if (dimensionEntity) {
                             // Dimension anonymous blocks (*D...) are already generated in WCS coordinates
@@ -1908,6 +2157,15 @@ public class DxfToPdfConverter {
                         Color blockColor = dimensionEntity ? finalColor : (blockColorAci != 256 && blockColorAci != 0 ? finalColor : inheritedColor);
                         for (DxfShape child : childShapes) {
                             child.render(document, cs, combined, scale, blockColor);
+                        }
+                    }
+                    @Override
+                    public void renderTo(CadRenderTarget target, AffineTransform xform, Color inheritedColor) throws IOException {
+                        AffineTransform combined = new AffineTransform(xform);
+                        combined.concatenate(getLocalMatrix());
+                        Color blockColor = dimensionEntity ? finalColor : (blockColorAci != 256 && blockColorAci != 0 ? finalColor : inheritedColor);
+                        for (DxfShape child : childShapes) {
+                            child.renderTo(target, combined, blockColor);
                         }
                     }
                 };

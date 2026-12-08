@@ -1,661 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fast DXF to Vector PDF Converter - In-Memory & Secure | CADConvert</title>
-    <meta name="description"
-        content="Convert AutoCAD DXF to high-precision vector PDF in-memory. Preserves layers, true lineweights, architectural hatches, and bezier curves with zero disk retention.">
-    <link rel="canonical" href="https://docconvert.net/dxf-to-pdf">
-
-    <!-- OpenGraph & Twitter -->
-    <meta property="og:title" content="Fast DXF to Vector PDF Converter - In-Memory & Secure | CADConvert">
-    <meta property="og:description"
-        content="Online AutoCAD DXF to Vector PDF converter with layer control, lineweights, and zero permanent disk storage.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://docconvert.net/dxf-to-pdf">
-    <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="alternate icon" type="image/png" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/favicon.png">
-
-    <!-- Fonts & Styles -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css?v=4">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
-    <!-- JSON-LD FAQPage Schema Markup -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "How does CADConvert convert DXF files into vector PDF without rasterization?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Our Java CAD engine compiles native DXF entities—such as lines, arcs, polylines, and NURBS splines—directly into native Adobe PDFBox vector path instructions. The resulting PDF scales infinitely without pixelation."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which AutoCAD DXF versions are supported?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The converter parses both ASCII and binary DXF files across AutoCAD versions R12, R14, 2000, 2004, 2007, 2010, 2013, and 2018+. It natively evaluates ECS, OCS arbitrary axis vectors, and 3D transforms."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is my proprietary CAD drawing stored on your server?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. CADConvert runs a strict 100% in-memory processing pipeline. Drawings are parsed in volatile RAM, converted to vector PDF streams, and immediately reclaimed by garbage collection. Zero files are stored on disk."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I convert multiple DXF files in a single batch?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. You can select or drop multiple DXF drawings simultaneously. Once processed, you can download individual vector PDFs or export them all together in a single ZIP package."
-          }
-        }
-      ]
-    }
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DXF to Vector PDF Converter — Free Online CAD Plotter | CADConvert</title>
+  <meta name="description" content="Convert AutoCAD DXF drawings to clean-room vector PDF online. Preserves layers, curves, splines, and hatches in memory with zero disk storage.">
+  <link rel="canonical" href="https://docconvert.net/dxf-to-pdf">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which DXF entities are supported?","acceptedAnswer":{"@type":"Answer","text":"Lines, LWPOLYLINE, POLYLINE (with bulges), CIRCLE, ARC, ELLIPSE, SPLINE, TEXT, MTEXT, DIMENSION, SOLID, INSERT blocks, and HATCH."}},{"@type":"Question","name":"Why are hatches off by default?","acceptedAnswer":{"@type":"Answer","text":"Dense architectural hatch patterns can obscure fine linework; you can enable Render hatches in the options panel whenever needed."}},{"@type":"Question","name":"What is the maximum DXF file size?","acceptedAnswer":{"@type":"Answer","text":"Each uploaded file can be up to 25 MB and is processed completely in volatile memory."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DXF to Vector PDF Converter","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://docconvert.net/dxf-to-pdf","description":"Convert AutoCAD DXF drawings to clean-room vector PDF online. Preserves layers, curves, splines, and hatches in memory with zero disk storage."}</script>
 </head>
-
-<body class="blueprint-theme">
-    <div class="cad-bg-grid" aria-hidden="true"></div>
-
-    <!-- Navigation Header -->
-    <header class="navbar site-header" role="banner">
-        <div class="nav-container">
-            <a href="/" class="brand-logo" id="brand-link" aria-label="CADConvert Homepage">
-                <div class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="3" width="26" height="26" rx="6" stroke="#00F0FF" stroke-width="2"
-                            stroke-dasharray="4 2" />
-                        <path d="M8 24L16 8L24 24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"
-                            stroke-linejoin="round" />
-                        <circle cx="16" cy="8" r="2.5" fill="#00F0FF" />
-                        <circle cx="8" cy="24" r="2.5" fill="#38BDF8" />
-                        <circle cx="24" cy="24" r="2.5" fill="#38BDF8" />
-                        <path d="M11 19H21" stroke="#00F0FF" stroke-width="2" />
-                    </svg>
-                </div>
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <span class="brand-subtitle">CAD &amp; PDF VECTOR SUITE</span>
-                </div>
-            </a>
-
-            <button class="nav-menu-toggle" id="nav-menu-toggle" aria-label="Open menu" aria-expanded="false"
-                aria-controls="site-nav">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    aria-hidden="true">
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <line x1="3" y1="12" x2="21" y2="12" />
-                    <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-            </button>
-
-            <nav class="nav-links" id="site-nav" aria-label="Main Navigation">
-                <div class="nav-cad-group">
-                    <a href="/dxf-to-pdf" class="nav-link nav-link-cad active"
-                        title="Convert AutoCAD DXF drawings to Vector PDF">
-                        <span class="nav-badge-dxf">DXF</span>
-                        <span>DXF to PDF</span>
-                    </a>
-                    <a href="/dwg-to-pdf" class="nav-link nav-link-cad"
-                        title="Convert native DWG drawings to Vector PDF">
-                        <span class="nav-badge-dwg">DWG</span>
-                        <span>DWG to PDF</span>
-                    </a>
-                </div>
-
-                <div class="nav-dropdown" id="tools-dropdown">
-                    <button class="nav-dropdown-toggle" aria-expanded="false" id="tools-dropdown-btn">
-                        <span>Drawing Set Tools</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                    </button>
-                    <div class="nav-dropdown-menu" id="tools-dropdown-menu">
-                        <div class="dropdown-group-title">Drawing Set Tools</div>
-                        <a href="/merge-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                                    <path d="M12 8v8M8 12h8" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Merge Drawing Sets</span>
-                                <span class="dropdown-item-desc">Combine multi-sheet blueprint sets</span>
-                            </div>
-                        </a>
-                        <a href="/split-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M16 3v18M8 3v18" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Split &amp; Extract Sheets</span>
-                                <span class="dropdown-item-desc">Extract pages by range or output ZIP</span>
-                            </div>
-                        </a>
-                        <a href="/resize-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="15 3 21 3 21 9" />
-                                    <polyline points="9 21 3 21 3 15" />
-                                    <line x1="21" y1="3" x2="14" y2="10" />
-                                    <line x1="3" y1="21" x2="10" y2="14" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Resize &amp; Rescale Pages</span>
-                                <span class="dropdown-item-desc">Fit to A0–A4 or custom plot sizes</span>
-                            </div>
-                        </a>
-                        <a href="/rotate-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Rotate Drawing Sheets</span>
-                                <span class="dropdown-item-desc">90°, 180°, 270° orientation fix</span>
-                            </div>
-                        </a>
-                        <a href="/stamp-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Approval &amp; Watermark Stamp</span>
-                                <span class="dropdown-item-desc">Vector text stamp &amp; date macros</span>
-                            </div>
-                        </a>
-                        <a href="/compress-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="4 14 10 14 10 20" />
-                                    <polyline points="20 10 14 10 14 4" />
-                                    <line x1="14" y1="10" x2="21" y2="3" />
-                                    <line x1="3" y1="21" x2="10" y2="14" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Compress for Portal Upload</span>
-                                <span class="dropdown-item-desc">Meet municipal permit upload limits</span>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/tools" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <rect x="3" y="3" width="7" height="7" />
-                                    <rect x="14" y="3" width="7" height="7" />
-                                    <rect x="14" y="14" width="7" height="7" />
-                                    <rect x="3" y="14" width="7" height="7" />
-                                </svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">All Tools Directory</span>
-                                <span class="dropdown-item-desc">Browse full utility suite</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <a href="/#api-section" class="nav-link">API</a>
-                <a href="#faq-section" class="nav-link">FAQ</a>
-            </nav>
-        </div>
-    </header>
-
-    <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero-section">
-            <div class="hero-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    aria-hidden="true">
-                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                    <polyline points="2 17 12 22 22 17"></polyline>
-                    <polyline points="2 12 12 17 22 12"></polyline>
-                </svg>
-                <span>Clean-room CAD vector pipeline</span>
-            </div>
-            <h1 class="hero-title">Fast DXF to Vector PDF Converter</h1>
-            <p class="hero-subtitle">
-                Compile AutoCAD <strong class="text-cyan">DXF drawings</strong> into high-fidelity <strong
-                    class="text-blue">Vector PDF documents</strong> in volatile memory.
-                Full support for CAD layers, lineweights, true curves, and architectural hatches.
-            </p>
-        </section>
-
-        <!-- Converter Widget -->
-        <section class="converter-wrapper" id="converter-section" aria-label="DXF File Converter">
-            <div class="converter-card" id="drop-zone">
-                <div class="dropzone-content" id="dropzone-view">
-                    <div class="cad-crosshair-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="1.5"
-                                stroke-dasharray="4 4" class="cad-circle" />
-                            <line x1="32" y1="4" x2="32" y2="60" stroke="currentColor" stroke-width="1.5"
-                                stroke-opacity="0.4" />
-                            <line x1="4" y1="32" x2="60" y2="32" stroke="currentColor" stroke-width="1.5"
-                                stroke-opacity="0.4" />
-                            <rect x="22" y="22" width="20" height="20" rx="3" stroke="#00F0FF" stroke-width="2" />
-                            <path d="M26 32H38M32 26V38" stroke="#00F0FF" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                    </div>
-
-                    <h2 class="drop-title">Select DXF File or Drop Here</h2>
-                    <p class="drop-desc">Upload AutoCAD DXF drawings (ASCII or Binary, R12 through 2026)</p>
-
-                    <div class="drop-buttons">
-                        <label for="file-input" class="btn btn-primary btn-lg" id="btn-browse" tabindex="0"
-                            role="button">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-                            </svg>
-                            <span>Select DXF Files</span>
-                        </label>
-                        <input type="file" id="file-input" accept=".dxf" multiple style="display: none;">
-
-                        <button type="button" class="btn btn-glass btn-lg" id="btn-load-sample">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                            </svg>
-                            <span>Load Sample CAD</span>
-                        </button>
-                    </div>
-
-                    <div class="drop-limits">
-                        <span>Max upload: 25 MB</span>
-                        <span class="dot-separator">•</span>
-                        <span>Vector PDF output</span>
-                        <span class="dot-separator">•</span>
-                        <span>Zero Disk Retention (RAM-Only)</span>
-                    </div>
-                </div>
-
-                <!-- Queue View -->
-                <div class="queue-container" id="queue-view" style="display: none;">
-                    <div class="queue-header">
-                        <div class="queue-header-title">
-                            <h3>Queued Files (<span id="queue-count">0</span>)</h3>
-                            <span class="queue-size" id="queue-total-size">0 KB</span>
-                        </div>
-                        <div class="queue-header-actions">
-                            <label for="add-more-input" class="btn btn-ghost btn-sm" tabindex="0" role="button">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M12 5v14M5 12h14" />
-                                </svg>
-                                <span>Add More</span>
-                            </label>
-                            <input type="file" id="add-more-input" accept=".dxf" multiple style="display: none;">
-
-                            <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-clear-queue">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="3 6 5 6 21 6" />
-                                    <path
-                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                </svg>
-                                <span>Clear</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="queue-list" id="queue-list"></div>
-
-                    <div class="queue-footer">
-                        <div class="global-options-preview">
-                            <span class="text-muted">Target:</span>
-                            <span class="tag tag-cyan">Vector PDF</span>
-                            <span class="tag tag-muted" id="active-engine-badge">Hatch: OFF</span>
-                        </div>
-                        <div class="global-actions">
-                            <button type="button" class="btn btn-secondary btn-md" id="btn-global-settings">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <circle cx="12" cy="12" r="3" />
-                                    <path
-                                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                                </svg>
-                                <span>CAD Options</span>
-                            </button>
-                            <button type="button" class="btn btn-primary btn-md" id="btn-convert-all">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polyline points="17 1 21 5 17 9" />
-                                    <path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4" />
-                                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-                                </svg>
-                                <span>Convert All</span>
-                            </button>
-                            <button type="button" class="btn btn-success btn-md" id="btn-download-all"
-                                style="display: none;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                                </svg>
-                                <span>Download All (ZIP)</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- How It Works Section -->
-        <section class="section" id="how-it-works">
-            <div class="section-header">
-                <span class="section-tag">ENGINEERING WORKFLOW</span>
-                <h2 class="section-title">How to Convert DXF to Vector PDF in 3 Steps</h2>
-                <p class="section-subtitle">A straightforward in-memory pipeline designed for engineers and architects.
-                </p>
-            </div>
-
-            <div class="steps-container">
-                <div class="step-card">
-                    <div class="step-num">01</div>
-                    <h3>Upload CAD File</h3>
-                    <p>Drop your 2D or 3D AutoCAD DXF drawing into the converter widget. Supports files up to 25 MB.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-num">02</div>
-                    <h3>Configure Sheet &amp; Hatches</h3>
-                    <p>Optionally choose sheet dimensions (A0–A4, Tabloid), specify inspection layers, or adjust
-                        lineweights.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-num">03</div>
-                    <h3>Stream Vector PDF</h3>
-                    <p>Our server-side Java engine renders clean vector paths directly into memory. Download your PDF
-                        instantly.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Technical Specifications Table -->
-        <section class="section" id="specs-section">
-            <div class="section-header">
-                <span class="section-tag">ENGINEERING STANDARDS</span>
-                <h2 class="section-title">Technical Specifications &amp; Compatibility</h2>
-                <p class="section-subtitle">Deep CAD entity support compiled into open ISO 32000 PDF streams.</p>
-            </div>
-
-            <div class="specs-table-wrapper">
-                <table class="specs-table">
-                    <thead>
-                        <tr>
-                            <th>Parameter</th>
-                            <th>Supported Standards &amp; Behavior</th>
-                            <th>Engine Architecture</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Supported DXF Versions</strong></td>
-                            <td>AutoCAD R12, R14, 2000, 2004, 2007, 2010, 2013, 2018–2026 (ASCII &amp; Binary)</td>
-                            <td>Pure Java Clean-Room Tokenizer</td>
-                        </tr>
-                        <tr>
-                            <td><strong>CAD Geometry Entities</strong></td>
-                            <td>LINE, POLYLINE, LWPOLYLINE (Bulges), CIRCLE, ARC, ELLIPSE, SPLINE (NURBS), 3DFACE,
-                                SOLID, HATCH, TEXT, MTEXT, DIMENSION</td>
-                            <td>Apache PDFBox Native Vector Content Streams</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Lineweight Compliance</strong></td>
-                            <td>Standard AutoCAD Lineweights (0.05 mm to 2.11 mm) dynamically mapped to PostScript
-                                points</td>
-                            <td>ISO 32000-1 Compliant Output</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Color Palette Reproduction</strong></td>
-                            <td>ACI (AutoCAD Color Index 1–255) calibrated table plus 24-bit TrueColor RGB</td>
-                            <td>Calibrated sRGB DeviceRGB ColorSpace</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Privacy &amp; Data Retention</strong></td>
-                            <td>Zero permanent disk storage. 100% volatile RAM memory pipeline with immediate GC</td>
-                            <td>Google Cloud Run Ephemeral Memory Execution</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Maximum Upload Limit</strong></td>
-                            <td>25 MB per drawing file (Supports multi-sheet architectural masterplans)</td>
-                            <td>Bounded In-Memory Buffer with Semaphore Guard</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- FAQ Section -->
-        <section class="section" id="faq-section">
-            <div class="section-header">
-                <span class="section-tag">QUESTIONS &amp; ANSWERS</span>
-                <h2 class="section-title">Frequently Asked Questions</h2>
-            </div>
-
-            <div class="faq-accordion">
-                <details class="faq-item" open>
-                    <summary class="faq-question">
-                        <span>How does CADConvert convert DXF files into vector PDF without rasterization?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Our Java CAD engine compiles native DXF entities—such as lines, arcs, polylines, and NURBS
-                            splines—directly into native Adobe PDFBox vector path instructions. The resulting PDF scales
-                            infinitely without pixelation.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>Which AutoCAD DXF versions are supported?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>The converter parses both ASCII and binary DXF files across AutoCAD versions R12, R14, 2000,
-                            2004, 2007, 2010, 2013, and 2018+. It natively evaluates ECS, OCS arbitrary axis vectors,
-                            and 3D transforms.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>Is my proprietary CAD drawing stored on your server?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>No. CADConvert runs a strict 100% in-memory processing pipeline. Drawings are parsed in
-                            volatile RAM, converted to vector PDF streams, and immediately reclaimed by garbage
-                            collection. Zero files are stored on disk.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>Can I convert multiple DXF files in a single batch?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Yes. You can select or drop multiple DXF drawings simultaneously. Once processed, you can
-                            download individual vector PDFs or export them all together in a single ZIP package.</p>
-                    </div>
-                </details>
-            </div>
-        </section>
-    </main>
-
-    <!-- Settings Modal -->
-    <div class="modal-backdrop" id="settings-modal" style="display: none;">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <div class="modal-title-group">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="2">
-                        <circle cx="12" cy="12" r="3" />
-                        <path
-                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                    </svg>
-                    <h3>CAD Conversion Settings</h3>
-                </div>
-                <button class="modal-close" id="btn-close-settings">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label" for="opt-hatch-mode">Dynamic Hatch Rule Engine</label>
-                    <select class="form-select" id="opt-hatch-mode">
-                        <option value="none" selected>Disabled by Default (Clean Vector Lines)</option>
-                        <option value="default">Enabled (Dynamic Architectural &amp; Civil Patterns)</option>
-                        <option value="all">Force All Hatches as Solid</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="opt-target-layers">Target Inspection Layers</label>
-                    <input type="text" class="form-input" id="opt-target-layers"
-                        value="PARKING, ROAD, ACCESS_WIDTH, COVERED_AREA">
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="opt-dpi">Preview Resolution (DPI)</label>
-                    <select class="form-select" id="opt-dpi">
-                        <option value="96">96 DPI (Fast Draft)</option>
-                        <option value="150" selected>150 DPI (Balanced)</option>
-                        <option value="300">300 DPI (High Precision)</option>
-                    </select>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="btn-reset-settings">Reset Defaults</button>
-                <button type="button" class="btn btn-primary" id="btn-save-settings">Save Settings</button>
-            </div>
-        </div>
+<body>
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="CADConvert Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16L12 8L16 16"/><path d="M9.5 13.5h5"/></svg>
+      </span>
+      <span>CADConvert</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/dxf-to-pdf" class="nav-link is-active">Converters</a>
+      <a href="/tools" class="nav-link">Drawing set tools</a>
+      <a href="/tools#api-section" class="nav-link">REST API</a>
+      <a href="/privacy" class="nav-link">Privacy</a>
+    </nav>
+    <div class="trust-pill">
+      <span class="trust-dot" aria-hidden="true"></span>
+      <span>No sign-up · files never stored</span>
     </div>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
 
-    <!-- Preview Modal -->
-    <div class="modal-backdrop" id="preview-modal" style="display: none;">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-header">
-                <div class="modal-title-group">
-                    <span class="tag tag-cyan">PREVIEW</span>
-                    <h3 id="preview-filename">drawing.pdf</h3>
-                </div>
-                <div class="preview-header-actions">
-                    <button class="btn btn-primary btn-sm" id="btn-preview-download">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
-                        </svg>
-                        <span>Download PDF</span>
-                    </button>
-                    <button class="modal-close" id="btn-close-preview">&times;</button>
-                </div>
-            </div>
-            <div class="modal-body preview-body">
-                <div class="preview-viewport" id="preview-viewport">
-                    <img id="preview-img" src="" alt="CAD Vector Preview" style="display: none;">
-                    <div class="preview-loader" id="preview-loader">
-                        <div class="spinner"></div>
-                        <p>Generating Vector PDF Preview...</p>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer preview-footer">
-                <span class="preview-meta">Native Vector PDF</span>
-                <span class="text-muted">In-Memory Vector Pipeline</span>
-            </div>
-        </div>
+<main>
+  <!-- 2. Hero -->
+  <section class="hero-wrap">
+    <div class="hero-grid-layer grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content fade">
+      <div class="news-pill">
+        <span class="news-badge">New</span>
+        <span>Clean-room Java DXF parser · NURBS splines &amp; bulges</span>
+      </div>
+      <h1 class="hero-title">DXF to Vector PDF Converter</h1>
+      <p class="hero-desc">Transform ASCII and binary DXF drawings into sharp, print-ready vector PDF documents directly in memory.</p>
     </div>
+  </section>
 
-    <!-- Footer -->
-    <footer class="footer" role="contentinfo">
-        <div class="footer-container">
-            <div class="footer-col brand-col">
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <p class="footer-desc">Vector PDF conversion for AutoCAD DXF and DWG drawings, plus drawing-set
-                        tools for permit submissions. Files are processed in memory and never stored.</p>
+  <!-- 3. Tool Row -->
+  <section class="tool-section" id="tool-workspace" data-tool="cad" aria-label="DXF to Vector PDF Converter Workspace">
+    <div class="container">
+      <div class="tool-row">
+        <div class="upload-col">
+          <div class="beam">
+            <div class="beam-inner upload-card-inner">
+              <div id="drop-zone" class="drop">
+                <input type="file" id="file-input" class="sr-only" aria-label="Upload files" accept=".dxf" multiple>
+                <div class="cloud" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
-            </div>
-            <div class="footer-col">
-                <h4>Converters</h4>
-                <ul>
-                    <li><a href="/dxf-to-pdf">DXF to PDF</a></li>
-                    <li><a href="/dwg-to-pdf">DWG to PDF</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Drawing Set Tools</h4>
-                <ul>
-                    <li><a href="/merge-pdf">Merge Sheets</a></li>
-                    <li><a href="/split-pdf">Split Sheets</a></li>
-                    <li><a href="/resize-pdf">Resize Plot Size</a></li>
-                    <li><a href="/rotate-pdf">Rotate Sheets</a></li>
-                    <li><a href="/stamp-pdf">Approval Stamp</a></li>
-                    <li><a href="/compress-pdf">Compress for Portals</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="/privacy">Privacy Policy</a></li>
-                    <li><a href="/terms">Terms of Service</a></li>
-                    <li><a href="/#api-section">REST API Guide</a></li>
-                    <li><a href="mailto:support@docconvert.net">support@docconvert.net</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <div class="footer-bottom-container">
-                <span>&copy; 2026 CADConvert &middot; docconvert.net. All rights reserved.</span>
-                <span class="footer-tag">DXF &bull; DWG &bull; Vector PDF</span>
-            </div>
-        </div>
-    </footer>
+                <div class="drop-title">Drop DXF files here</div>
+                <div class="drop-limits">Supports .dxf up to 25 MB · Batch queue &amp; ZIP export</div>
+                <div class="drop-actions">
+                  <button type="button" id="btn-sample" class="btn btn-primary">Try a sample drawing</button>
+                  <button type="button" id="btn-choose" class="btn btn-outline">Choose DXF files</button>
+                </div>
+              </div>
 
-    <script src="/app.js?v=4"></script>
+              <div id="queue-block" class="queue-block" hidden>
+                <div class="queue-head">
+                  <span class="queue-label">Queue</span>
+                  <span id="queue-counter" class="queue-counter">0 of 0 done</span>
+                </div>
+                <div id="queue-rows" class="queue-rows"></div>
+              </div>
+
+              <div id="chain-bar" class="chain-bar" hidden>
+        <span class="chain-label">Next step:</span>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/resize-pdf" data-chain-size="a1">Resize to A1</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/stamp-pdf">Add approval stamp</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/merge-pdf">Merge sheets</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/compress-pdf">Compress PDF</button>
+      </div>
+
+              <div class="upload-footer">
+                <span class="memory-note">Processed in memory &middot; deleted after download</span>
+                <div class="footer-btns">
+                  <button type="button" id="btn-clear" class="btn btn-outline btn-sm" hidden>Clear</button>
+                  <button type="button" id="btn-download-all" class="btn btn-black btn-sm" hidden>Download all (ZIP)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="options-col" aria-label="Tool Options">
+          <div class="options-card lift">
+  <h2 class="options-title">Conversion options</h2>
+  <div class="opt-group">
+    <div class="switch-row">
+      <span class="switch-label" id="lbl-hatches">Render hatches</span>
+      <button type="button" id="opt-render-hatches" class="switch-btn" aria-pressed="false" aria-labelledby="lbl-hatches">
+        <span class="knob"></span>
+      </button>
+    </div>
+    <p class="opt-note">Keep off for clean crisp linework, or enable to fill architectural hatch boundaries.</p>
+  </div>
+  <div class="opt-group" id="opt-layers-group" hidden>
+    <label class="opt-label" for="opt-layers-input">
+      <span>Hatch target layers</span>
+    </label>
+    <input type="text" id="opt-layers-input" class="opt-input" value="PARKING, ROAD, ACCESS_WIDTH, COVERED_AREA" placeholder="Comma-separated layer names (blank = all)">
+  </div>
+  <div class="opt-group">
+    <div class="opt-label">
+      <span>Layers</span>
+      <button type="button" id="btn-choose-layers" class="link-btn">choose layers</button>
+    </div>
+    <p class="opt-note">All CAD vector layers are preserved. Paper rescaling is available immediately after conversion via Resize.</p>
+  </div>
+  <button type="button" id="btn-run-tool" class="btn btn-primary btn-full">Convert all to PDF</button>
+</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Feature Line -->
+  <section class="container" aria-label="Key capabilities">
+    <div class="feature-line">
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>True NURBS &amp; arc geometry</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Selective hatch engine</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Instant PNG sheet preview</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Zero sign-up required</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Related Tools -->
+  <section class="section-block" aria-labelledby="related-heading">
+    <div class="container">
+      <h2 id="related-heading" class="section-heading">Related drawing set tools</h2>
+      <p class="section-sub">Chain your converted CAD sheets directly into layout, stamping, and portal optimization.</p>
+      <div class="related-grid">
+        <a href="/dwg-to-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-dwg">DWG</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">DWG to Vector PDF</div>
+          <p class="tool-card-desc">Decode native AutoCAD DWG binary files directly into clean vector PDFs.</p>
+        </a>
+        <a href="/resize-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-resize">A1/A0</span>
+          </div>
+          <div class="tool-card-title">Resize Plans to A1/A0</div>
+          <p class="tool-card-desc">Rescale drawing sheets to ISO A0–A4 or custom dimensions without rasterizing.</p>
+        </a>
+        <a href="/stamp-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-svg">STAMP</span>
+          </div>
+          <div class="tool-card-title">Stamp for Approval</div>
+          <p class="tool-card-desc">Apply vector &quot;FOR APPROVAL&quot; stamps, dates, and sheet markers in memory.</p>
+        </a>
+        <a href="/merge-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">Merge Drawing Sets</div>
+          <p class="tool-card-desc">Combine architectural, structural, and MEP sheets into one submittal PDF.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Use Cases & Before/After -->
+  <section class="section-block" aria-labelledby="usecases-heading">
+    <div class="container">
+      <h2 id="usecases-heading" class="section-heading">When to convert DXF to PDF</h2>
+      <p class="section-sub">Ideal for CAD exchange files exported from AutoCAD, BricsCAD, LibreCAD, or Civil 3D.</p>
+      <div class="usecases-grid">
+        <div class="usecase-card lift">
+          <span class="usecase-num">01</span>
+          <h3 class="usecase-title">Shop drawing distribution</h3>
+          <p class="usecase-desc">Send fabrication and millwork DXF drawings as locked vector PDFs.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">02</span>
+          <h3 class="usecase-title">Multi-layer hatch control</h3>
+          <p class="usecase-desc">Toggle solid hatch fills for parking or road layers without altering the source DXF.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">03</span>
+          <h3 class="usecase-title">Batch sheet plotting</h3>
+          <p class="usecase-desc">Drop multiple DXF sheets at once and download a single organized ZIP archive.</p>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-grid">
+          <div class="compare-frame">
+            <span class="compare-tag">BEFORE · RAW A4 PLOT</span>
+            <img src="/assets/before_a4.png" alt="Converted DXF vector sheet on A4" width="520" height="220" loading="lazy">
+          </div>
+          <div class="compare-frame">
+            <span class="compare-tag">AFTER · A1 LANDSCAPE SHEET</span>
+            <img src="/assets/after_a1.png" alt="Rescaled A1 landscape vector sheet" width="520" height="220" loading="lazy">
+          </div>
+        </div>
+        <p class="compare-caption">Vector linework remains sharp across every sheet size.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="section-block" aria-labelledby="faq-heading">
+    <div class="container faq-wrap">
+      <h2 id="faq-heading" class="section-heading" style="text-align:center;margin-bottom:24px;">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which DXF entities are supported?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Lines, LWPOLYLINE, POLYLINE (with bulges), CIRCLE, ARC, ELLIPSE, SPLINE, TEXT, MTEXT, DIMENSION, SOLID, INSERT blocks, and HATCH.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Why are hatches off by default?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Dense architectural hatch patterns can obscure fine linework; you can enable Render hatches in the options panel whenever needed.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What is the maximum DXF file size?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Each uploaded file can be up to 25 MB and is processed completely in volatile memory.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="preview-title">Sheet Preview</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="btn-preview-dl" class="btn btn-primary btn-sm">Download PDF</button>
+        <button type="button" id="btn-close-preview" class="icon-btn" aria-label="Close preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="preview-img" src="" alt="Converted PDF page preview">
+    </div>
+  </div>
+</div>
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <span>&copy; 2026 CADConvert · 100% in-memory CAD &amp; drawing set tools</span>
+    <div class="footer-links">
+      <a href="/tools">All tools</a>
+      <a href="/tools#api-section">REST API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<script src="/app.js"></script>
 </body>
-
 </html>

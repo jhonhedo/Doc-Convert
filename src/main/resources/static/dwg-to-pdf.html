@@ -1,464 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online DWG to Vector PDF Converter - Accurate CAD Blueprints | CADConvert</title>
-    <meta name="description" content="Convert AutoCAD DWG to vector PDF online. High-precision vector blueprint rendering supporting 2D/3D DWG binaries with layer control and in-memory security.">
-    <link rel="canonical" href="https://docconvert.net/dwg-to-pdf">
-    
-    <!-- OpenGraph & Twitter -->
-    <meta property="og:title" content="Online DWG to Vector PDF Converter - Accurate CAD Blueprints | CADConvert">
-    <meta property="og:description" content="Convert proprietary AutoCAD DWG drawings directly to crisp vector PDF documents with zero disk storage.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://docconvert.net/dwg-to-pdf">
-    <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="alternate icon" type="image/png" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/favicon.png">
-
-    <!-- Fonts & Styles -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css?v=4">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
-    <!-- JSON-LD FAQPage Schema Markup -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is the difference between DWG and DXF?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "DWG is Autodesk's native binary database format optimized for AutoCAD performance, while DXF is an open ASCII or binary exchange format. CADConvert seamlessly decodes binary DWG structures and outputs native vector PDF paths."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does DWG to PDF conversion preserve vector geometry?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Every line, circle, arc, and dimension is compiled into mathematical PDF vector instructions using Apache PDFBox, allowing infinite zoom without blurriness or pixelation."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Are my DWG drawings kept private and secure?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. CADConvert operates on an ephemeral in-memory policy. DWG files are converted in temporary volatile memory and immediately purged once the PDF stream is delivered. No drawing is ever stored or shared."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Do I need AutoCAD installed on my computer?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. CADConvert runs entirely server-side with an open headless CAD bridge. You only need a web browser: upload the DWG from Windows, Mac, Linux, iOS or Android and our server converts it in memory without storing it."
-          }
-        }
-      ]
-    }
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DWG to Vector PDF Converter — Native AutoCAD Binary | CADConvert</title>
+  <meta name="description" content="Convert native AutoCAD DWG files to vector PDF online. Decoded via headless LibreDWG bridge into crisp PDF blueprints.">
+  <link rel="canonical" href="https://docconvert.net/dwg-to-pdf">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How are DWG files converted?","acceptedAnswer":{"@type":"Answer","text":"When running in the Docker/Linux container runtime, the LibreDWG bridge decodes DWG binary records in memory and pipes them to our vector PDF engine."}},{"@type":"Question","name":"Are XREFs or external files retained on disk?","acceptedAnswer":{"@type":"Answer","text":"No files are stored on disk after the HTTP request finishes."}},{"@type":"Question","name":"Can I test with a sample drawing?","acceptedAnswer":{"@type":"Answer","text":"Yes, click Try a sample drawing to run our bundled architectural plan through the converter."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DWG to Vector PDF Converter","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://docconvert.net/dwg-to-pdf","description":"Convert native AutoCAD DWG files to vector PDF online. Decoded via headless LibreDWG bridge into crisp PDF blueprints."}</script>
 </head>
-<body class="blueprint-theme">
-    <div class="cad-bg-grid" aria-hidden="true"></div>
+<body>
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="CADConvert Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16L12 8L16 16"/><path d="M9.5 13.5h5"/></svg>
+      </span>
+      <span>CADConvert</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/dxf-to-pdf" class="nav-link is-active">Converters</a>
+      <a href="/tools" class="nav-link">Drawing set tools</a>
+      <a href="/tools#api-section" class="nav-link">REST API</a>
+      <a href="/privacy" class="nav-link">Privacy</a>
+    </nav>
+    <div class="trust-pill">
+      <span class="trust-dot" aria-hidden="true"></span>
+      <span>No sign-up · files never stored</span>
+    </div>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
 
-    <!-- Navigation Header -->
-    <header class="navbar site-header" role="banner">
-        <div class="nav-container">
-            <a href="/" class="brand-logo" id="brand-link" aria-label="CADConvert Homepage">
-                <div class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="3" width="26" height="26" rx="6" stroke="#00F0FF" stroke-width="2" stroke-dasharray="4 2"/>
-                        <path d="M8 24L16 8L24 24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="16" cy="8" r="2.5" fill="#00F0FF"/>
-                        <circle cx="8" cy="24" r="2.5" fill="#38BDF8"/>
-                        <circle cx="24" cy="24" r="2.5" fill="#38BDF8"/>
-                        <path d="M11 19H21" stroke="#00F0FF" stroke-width="2"/>
-                    </svg>
+<main>
+  <!-- 2. Hero -->
+  <section class="hero-wrap">
+    <div class="hero-grid-layer grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content fade">
+      <div class="news-pill">
+        <span class="news-badge">New</span>
+        <span>LibreDWG binary decoder · Vector PDF output</span>
+      </div>
+      <h1 class="hero-title">DWG to Vector PDF Converter</h1>
+      <p class="hero-desc">Decode native AutoCAD DWG binary files into crisp vector PDF blueprints without opening desktop CAD software.</p>
+    </div>
+  </section>
+
+  <!-- 3. Tool Row -->
+  <section class="tool-section" id="tool-workspace" data-tool="cad" aria-label="DWG to Vector PDF Converter Workspace">
+    <div class="container">
+      <div class="tool-row">
+        <div class="upload-col">
+          <div class="beam">
+            <div class="beam-inner upload-card-inner">
+              <div id="drop-zone" class="drop">
+                <input type="file" id="file-input" class="sr-only" aria-label="Upload files" accept=".dwg" multiple>
+                <div class="cloud" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <span class="brand-subtitle">CAD &amp; PDF VECTOR SUITE</span>
+                <div class="drop-title">Drop DWG files here</div>
+                <div class="drop-limits">Supports .dwg up to 25 MB · Requires LibreDWG runtime</div>
+                <div class="drop-actions">
+                  <button type="button" id="btn-sample" class="btn btn-primary">Try a sample drawing</button>
+                  <button type="button" id="btn-choose" class="btn btn-outline">Choose DWG files</button>
                 </div>
-            </a>
+              </div>
 
-            <button class="nav-menu-toggle" id="nav-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-
-            <nav class="nav-links" id="site-nav" aria-label="Main Navigation">
-                <div class="nav-cad-group">
-                    <a href="/dxf-to-pdf" class="nav-link nav-link-cad" title="Convert AutoCAD DXF drawings to Vector PDF">
-                        <span class="nav-badge-dxf">DXF</span>
-                        <span>DXF to PDF</span>
-                    </a>
-                    <a href="/dwg-to-pdf" class="nav-link nav-link-cad active" title="Convert native DWG drawings to Vector PDF">
-                        <span class="nav-badge-dwg">DWG</span>
-                        <span>DWG to PDF</span>
-                    </a>
+              <div id="queue-block" class="queue-block" hidden>
+                <div class="queue-head">
+                  <span class="queue-label">Queue</span>
+                  <span id="queue-counter" class="queue-counter">0 of 0 done</span>
                 </div>
+                <div id="queue-rows" class="queue-rows"></div>
+              </div>
 
-                <div class="nav-dropdown" id="tools-dropdown">
-                    <button class="nav-dropdown-toggle" aria-expanded="false" id="tools-dropdown-btn">
-                        <span>Drawing Set Tools</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                    <div class="nav-dropdown-menu" id="tools-dropdown-menu">
-                        <div class="dropdown-group-title">Drawing Set Tools</div>
-                        <a href="/merge-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Merge Drawing Sets</span>
-                                <span class="dropdown-item-desc">Combine multi-sheet blueprint sets</span>
-                            </div>
-                        </a>
-                        <a href="/split-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3v18M8 3v18"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Split &amp; Extract Sheets</span>
-                                <span class="dropdown-item-desc">Extract pages by range or output ZIP</span>
-                            </div>
-                        </a>
-                        <a href="/resize-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Resize &amp; Rescale Pages</span>
-                                <span class="dropdown-item-desc">Fit to A0–A4 or custom plot sizes</span>
-                            </div>
-                        </a>
-                        <a href="/rotate-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Rotate Drawing Sheets</span>
-                                <span class="dropdown-item-desc">90°, 180°, 270° orientation fix</span>
-                            </div>
-                        </a>
-                        <a href="/stamp-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Approval &amp; Watermark Stamp</span>
-                                <span class="dropdown-item-desc">Vector text stamp &amp; date macros</span>
-                            </div>
-                        </a>
-                        <a href="/compress-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Compress for Portal Upload</span>
-                                <span class="dropdown-item-desc">Meet municipal permit upload limits</span>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/tools" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">All Tools Directory</span>
-                                <span class="dropdown-item-desc">Browse full utility suite</span>
-                            </div>
-                        </a>
-                    </div>
+              <div id="chain-bar" class="chain-bar" hidden>
+        <span class="chain-label">Next step:</span>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/resize-pdf" data-chain-size="a1">Resize to A1</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/merge-pdf">Merge sheets</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/stamp-pdf">Add stamp</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/compress-pdf">Compress PDF</button>
+      </div>
+
+              <div class="upload-footer">
+                <span class="memory-note">Processed in memory &middot; deleted after download</span>
+                <div class="footer-btns">
+                  <button type="button" id="btn-clear" class="btn btn-outline btn-sm" hidden>Clear</button>
+                  <button type="button" id="btn-download-all" class="btn btn-black btn-sm" hidden>Download all (ZIP)</button>
                 </div>
-
-                <a href="/#api-section" class="nav-link">API</a>
-                <a href="#faq-section" class="nav-link">FAQ</a>
-            </nav>
+              </div>
+            </div>
+          </div>
         </div>
-    </header>
 
-    <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero-section">
-            <div class="hero-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                <span>AutoCAD binary &bull; vector engine</span>
-            </div>
-            <h1 class="hero-title">Online DWG to Vector PDF Converter</h1>
-            <p class="hero-subtitle">
-                Transform native AutoCAD <strong class="text-cyan">DWG binary files</strong> into high-precision <strong class="text-blue">Vector PDF blueprints</strong>. 
-                Fast cloud processing with full layer visibility, lineweights, and zero permanent disk retention.
-            </p>
-        </section>
+        <aside class="options-col" aria-label="Tool Options">
+          <div class="options-card lift">
+  <h2 class="options-title">Conversion options</h2>
+  <div class="opt-group">
+    <div class="switch-row">
+      <span class="switch-label" id="lbl-hatches">Render hatches</span>
+      <button type="button" id="opt-render-hatches" class="switch-btn" aria-pressed="false" aria-labelledby="lbl-hatches">
+        <span class="knob"></span>
+      </button>
+    </div>
+    <p class="opt-note">Keep off for clean crisp linework, or enable to fill architectural hatch boundaries.</p>
+  </div>
+  <div class="opt-group" id="opt-layers-group" hidden>
+    <label class="opt-label" for="opt-layers-input">
+      <span>Hatch target layers</span>
+    </label>
+    <input type="text" id="opt-layers-input" class="opt-input" value="PARKING, ROAD, ACCESS_WIDTH, COVERED_AREA" placeholder="Comma-separated layer names (blank = all)">
+  </div>
+  <div class="opt-group">
+    <div class="opt-label">
+      <span>Layers</span>
+      <button type="button" id="btn-choose-layers" class="link-btn">choose layers</button>
+    </div>
+    <p class="opt-note">All CAD vector layers are preserved. Paper rescaling is available immediately after conversion via Resize.</p>
+  </div>
+  <button type="button" id="btn-run-tool" class="btn btn-primary btn-full">Convert DWG to PDF</button>
+</div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
-        <!-- DWG Converter Widget -->
-        <section class="converter-wrapper" id="converter-section" aria-label="DWG File Converter">
-            <div class="converter-card" id="drop-zone">
-                <div class="dropzone-content" id="dropzone-view">
-                    <div class="cad-crosshair-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="12" y="12" width="40" height="40" rx="8" stroke="#00F0FF" stroke-width="2" stroke-dasharray="6 3"/>
-                            <path d="M22 32H42M32 22V42" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
-                            <circle cx="32" cy="32" r="6" stroke="#00F0FF" stroke-width="2"/>
-                        </svg>
-                    </div>
+  <!-- 4. Feature Line -->
+  <section class="container" aria-label="Key capabilities">
+    <div class="feature-line">
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Native DWG binary support</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Vector PDF preservation</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>In-memory execution</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Chain directly to PDF tools</span>
+      </div>
+    </div>
+  </section>
 
-                    <h2 class="drop-title">Select DWG File or Drop Here</h2>
-                    <p class="drop-desc">Upload AutoCAD DWG drawings (AutoCAD R14 through 2026 binary formats)</p>
+  <!-- 5. Related Tools -->
+  <section class="section-block" aria-labelledby="related-heading">
+    <div class="container">
+      <h2 id="related-heading" class="section-heading">Related drawing set tools</h2>
+      <p class="section-sub">Chain your converted CAD sheets directly into layout, stamping, and portal optimization.</p>
+      <div class="related-grid">
+        <a href="/dxf-to-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-dxf">DXF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">DXF to Vector PDF</div>
+          <p class="tool-card-desc">Convert AutoCAD DXF drawings into crisp, scale-accurate vector PDF sheets.</p>
+        </a>
+        <a href="/merge-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">Merge Drawing Sets</div>
+          <p class="tool-card-desc">Combine architectural, structural, and MEP sheets into one submittal PDF.</p>
+        </a>
+        <a href="/resize-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-resize">A1/A0</span>
+          </div>
+          <div class="tool-card-title">Resize Plans to A1/A0</div>
+          <p class="tool-card-desc">Rescale drawing sheets to ISO A0–A4 or custom dimensions without rasterizing.</p>
+        </a>
+        <a href="/compress-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-compress">SMALL</span>
+          </div>
+          <div class="tool-card-title">Compress for Permit Portals</div>
+          <p class="tool-card-desc">Optimize embedded raster underlays to meet municipal portal upload limits.</p>
+        </a>
+      </div>
+    </div>
+  </section>
 
-                    <div class="drop-buttons">
-                        <label for="file-input" class="btn btn-primary btn-lg" id="btn-browse" tabindex="0" role="button">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                            <span>Select DWG Files</span>
-                        </label>
-                        <input type="file" id="file-input" accept=".dwg,.dxf" multiple style="display: none;">
-
-                        <a href="/dxf-to-pdf" class="btn btn-glass btn-lg">
-                            <span>Switch to DXF Tool &rarr;</span>
-                        </a>
-                    </div>
-
-                    <div class="drop-limits">
-                        <span>Max upload: 25 MB</span>
-                        <span class="dot-separator">•</span>
-                        <span>Vector PDF output</span>
-                        <span class="dot-separator">•</span>
-                        <span>LibreDWG Bridge Enabled</span>
-                    </div>
-                </div>
-
-                <!-- Queue View -->
-                <div class="queue-container" id="queue-view" style="display: none;">
-                    <div class="queue-header">
-                        <div class="queue-header-title">
-                            <h3>Queued Files (<span id="queue-count">0</span>)</h3>
-                            <span class="queue-size" id="queue-total-size">0 KB</span>
-                        </div>
-                        <div class="queue-header-actions">
-                            <label for="add-more-input" class="btn btn-ghost btn-sm" tabindex="0" role="button">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                                <span>Add More</span>
-                            </label>
-                            <input type="file" id="add-more-input" accept=".dwg,.dxf" multiple style="display: none;">
-
-                            <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-clear-queue">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                <span>Clear</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="queue-list" id="queue-list"></div>
-
-                    <div class="queue-footer">
-                        <div class="global-options-preview">
-                            <span class="text-muted">Target:</span>
-                            <span class="tag tag-cyan">Vector PDF</span>
-                            <span class="tag tag-blue">DWG Pipe: ACTIVE</span>
-                        </div>
-                        <div class="global-actions">
-                            <button type="button" class="btn btn-secondary btn-md" id="btn-global-settings">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                                <span>CAD Options</span>
-                            </button>
-                            <button type="button" class="btn btn-primary btn-md" id="btn-convert-all">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-                                <span>Convert All DWGs</span>
-                            </button>
-                            <button type="button" class="btn btn-success btn-md" id="btn-download-all" style="display: none;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                                <span>Download All (ZIP)</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- How It Works Section -->
-        <section class="section" id="how-it-works">
-            <div class="section-header">
-                <span class="section-tag">CONVERSION PIPELINE</span>
-                <h2 class="section-title">How to Convert DWG to Vector PDF in 3 Steps</h2>
-                <p class="section-subtitle">Effortlessly convert complex binary CAD archives without desktop CAD software.</p>
-            </div>
-
-            <div class="steps-container">
-                <div class="step-card">
-                    <div class="step-num">01</div>
-                    <h3>Upload DWG Binary</h3>
-                    <p>Drag and drop your <code>.dwg</code> drawings into the upload area. Encrypted and processed in volatile RAM.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-num">02</div>
-                    <h3>Decode Geometry</h3>
-                    <p>Our server bridges DWG binary objects into clean-room vector coordinate streams, preserving lineweights and layers.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-num">03</div>
-                    <h3>Get Vector PDF</h3>
-                    <p>Download the crisp PDF document. Perfect for client presentations, municipal submissions, and archiving.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Technical Specifications Table -->
-        <section class="section" id="specs-section">
-            <div class="section-header">
-                <span class="section-tag">FORMAT COMPARISON</span>
-                <h2 class="section-title">AutoCAD DWG vs Vector PDF Specifications</h2>
-                <p class="section-subtitle">Understanding the engineering data model between binary CAD and open vector PDFs.</p>
-            </div>
-
-            <div class="specs-table-wrapper">
-                <table class="specs-table">
-                    <thead>
-                        <tr>
-                            <th>Specification</th>
-                            <th>AutoCAD DWG (Binary)</th>
-                            <th>Vector PDF (ISO 32000-1)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Encoding</strong></td>
-                            <td>Proprietary Binary Database (Autodesk AC10xx)</td>
-                            <td>Open PostScript-based Vector Document</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Viewing Software</strong></td>
-                            <td>Requires AutoCAD, DWG TrueView, or CAD viewers</td>
-                            <td>Any Web Browser, Adobe Acrobat, Mobile Viewers</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Zoom Precision</strong></td>
-                            <td>Mathematical vector coordinates</td>
-                            <td>Lossless infinite vector paths &amp; Bézier curves</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Layer Preservation</strong></td>
-                            <td>CAD layer table with On/Off, Freeze, Lock</td>
-                            <td>Visible vector layers preserved in print streams</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Font Handling</strong></td>
-                            <td>SHX compiled CAD fonts &amp; TrueType</td>
-                            <td>Embedded standard fonts (Helvetica, Arial, DejaVu)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Print Ready</strong></td>
-                            <td>Requires plot style tables (CTB / STB)</td>
-                            <td>Directly printable to A0–A4 or standard plotters</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- FAQ Section -->
-        <section class="section" id="faq-section">
-            <div class="section-header">
-                <span class="section-tag">QUESTIONS &amp; ANSWERS</span>
-                <h2 class="section-title">Frequently Asked Questions</h2>
-            </div>
-
-            <div class="faq-accordion">
-                <details class="faq-item" open>
-                    <summary class="faq-question">
-                        <span>What is the difference between DWG and DXF?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>DWG is Autodesk's native binary database format optimized for AutoCAD performance, while DXF is an open ASCII or binary exchange format. CADConvert seamlessly decodes binary DWG structures and outputs native vector PDF paths.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>Does DWG to PDF conversion preserve vector geometry?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Yes. Every line, circle, arc, and dimension is compiled into mathematical PDF vector instructions using Apache PDFBox, allowing infinite zoom without blurriness or pixelation.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>Are my DWG drawings kept private and secure?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>Yes. CADConvert operates on an ephemeral in-memory policy. DWG files are converted in temporary volatile memory and immediately purged once the PDF stream is delivered. No drawing is ever stored or shared.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>Do I need AutoCAD installed on my computer?</span>
-                        <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>No. CADConvert runs entirely server-side with an open headless CAD bridge. You only need a web browser: upload the DWG from Windows, Mac, Linux, iOS or Android and our server converts it in memory without storing it.</p>
-                    </div>
-                </details>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer" role="contentinfo">
-        <div class="footer-container">
-            <div class="footer-col brand-col">
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <p class="footer-desc">Vector PDF conversion for AutoCAD DXF and DWG drawings, plus drawing-set tools for permit submissions. Files are processed in memory and never stored.</p>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Converters</h4>
-                <ul>
-                    <li><a href="/dxf-to-pdf">DXF to PDF</a></li>
-                    <li><a href="/dwg-to-pdf">DWG to PDF</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Drawing Set Tools</h4>
-                <ul>
-                    <li><a href="/merge-pdf">Merge Sheets</a></li>
-                    <li><a href="/split-pdf">Split Sheets</a></li>
-                    <li><a href="/resize-pdf">Resize Plot Size</a></li>
-                    <li><a href="/rotate-pdf">Rotate Sheets</a></li>
-                    <li><a href="/stamp-pdf">Approval Stamp</a></li>
-                    <li><a href="/compress-pdf">Compress for Portals</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="/privacy">Privacy Policy</a></li>
-                    <li><a href="/terms">Terms of Service</a></li>
-                    <li><a href="/#api-section">REST API Guide</a></li>
-                    <li><a href="mailto:support@docconvert.net">support@docconvert.net</a></li>
-                </ul>
-            </div>
+  <!-- 6. Use Cases & Before/After -->
+  <section class="section-block" aria-labelledby="usecases-heading">
+    <div class="container">
+      <h2 id="usecases-heading" class="section-heading">When to convert DWG to PDF</h2>
+      <p class="section-sub">Turn proprietary AutoCAD binaries into universal engineering documents.</p>
+      <div class="usecases-grid">
+        <div class="usecase-card lift">
+          <span class="usecase-num">01</span>
+          <h3 class="usecase-title">Contractor bid packages</h3>
+          <p class="usecase-desc">Convert received DWG sets into inspectable PDFs for estimation teams.</p>
         </div>
-        <div class="footer-bottom">
-            <div class="footer-bottom-container">
-                <span>&copy; 2026 CADConvert &middot; docconvert.net. All rights reserved.</span>
-                <span class="footer-tag">DXF &bull; DWG &bull; Vector PDF</span>
-            </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">02</span>
+          <h3 class="usecase-title">Field tablet viewing</h3>
+          <p class="usecase-desc">Open heavy DWG floor plans smoothly on iPads and mobile PDF readers.</p>
         </div>
-    </footer>
+        <div class="usecase-card lift">
+          <span class="usecase-num">03</span>
+          <h3 class="usecase-title">Cross-discipline coordination</h3>
+          <p class="usecase-desc">Merge DWG-derived PDFs with structural and MEP submittal sheets.</p>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-grid">
+          <div class="compare-frame">
+            <span class="compare-tag">INPUT · CAD VECTOR DRAWING</span>
+            <img src="/assets/cad_vector_preview.png" alt="CAD drawing vector geometry" width="520" height="220" loading="lazy">
+          </div>
+          <div class="compare-frame">
+            <span class="compare-tag">OUTPUT · VECTOR PDF SHEET</span>
+            <img src="/assets/before_rotate.png" alt="Vector PDF blueprint output" width="520" height="220" loading="lazy">
+          </div>
+        </div>
+        <p class="compare-caption">Converted DWG geometry keeps sharp lineweights and readable labels.</p>
+      </div>
+    </div>
+  </section>
 
-    <script src="/app.js?v=4"></script>
+  <!-- 7. FAQ -->
+  <section class="section-block" aria-labelledby="faq-heading">
+    <div class="container faq-wrap">
+      <h2 id="faq-heading" class="section-heading" style="text-align:center;margin-bottom:24px;">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How are DWG files converted?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">When running in the Docker/Linux container runtime, the LibreDWG bridge decodes DWG binary records in memory and pipes them to our vector PDF engine.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Are XREFs or external files retained on disk?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">No files are stored on disk after the HTTP request finishes.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can I test with a sample drawing?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Yes, click Try a sample drawing to run our bundled architectural plan through the converter.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="preview-title">Sheet Preview</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="btn-preview-dl" class="btn btn-primary btn-sm">Download PDF</button>
+        <button type="button" id="btn-close-preview" class="icon-btn" aria-label="Close preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="preview-img" src="" alt="Converted PDF page preview">
+    </div>
+  </div>
+</div>
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <span>&copy; 2026 CADConvert · 100% in-memory CAD &amp; drawing set tools</span>
+    <div class="footer-links">
+      <a href="/tools">All tools</a>
+      <a href="/tools#api-section">REST API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<script src="/app.js"></script>
 </body>
 </html>

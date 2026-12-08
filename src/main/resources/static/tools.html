@@ -1,449 +1,229 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Tools Directory - CAD &amp; Vector PDF Utility Suite | CADConvert</title>
-    <meta name="description" content="Explore our complete suite of in-memory CAD and PDF tools: DXF to PDF, DWG to PDF, PDF Merger, and PDF Compressor. Fast, secure, and zero disk storage.">
-    <link rel="canonical" href="https://docconvert.net/tools">
-    
-    <meta property="og:title" content="All Tools Directory - CAD &amp; Vector PDF Utility Suite | CADConvert">
-    <meta property="og:description" content="Complete suite of CAD and PDF utilities: DXF to Vector PDF, DWG to PDF, Merge PDF, and Compress PDF.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://docconvert.net/tools">
-    <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="alternate icon" type="image/png" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/favicon.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css?v=4">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All CAD Converters &amp; Drawing Set Tools | CADConvert</title>
+  <meta name="description" content="Explore CADConvert tools: DXF and DWG to vector PDF conversion plus Merge, Split, Resize, Rotate, Stamp, and Compress for engineering drawing sets.">
+  <link rel="canonical" href="https://docconvert.net/tools">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/layout.css">
 </head>
-<body class="blueprint-theme">
-    <div class="cad-bg-grid" aria-hidden="true"></div>
+<body>
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="CADConvert Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16L12 8L16 16"/><path d="M9.5 13.5h5"/></svg>
+      </span>
+      <span>CADConvert</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/dxf-to-pdf" class="nav-link">Converters</a>
+      <a href="/tools" class="nav-link is-active">Drawing set tools</a>
+      <a href="/tools#api-section" class="nav-link">REST API</a>
+      <a href="/privacy" class="nav-link">Privacy</a>
+    </nav>
+    <div class="trust-pill">
+      <span class="trust-dot" aria-hidden="true"></span>
+      <span>No sign-up · files never stored</span>
+    </div>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section class="hero-wrap">
+    <div class="hero-grid-layer grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content fade">
+      <div class="news-pill">
+        <span class="news-badge">Suite</span>
+        <span>CAD converters &amp; drawing set utilities</span>
+      </div>
+      <h1 class="hero-title">All CAD &amp; Drawing Set Tools</h1>
+      <p class="hero-desc">Every utility runs 100% in volatile memory with zero disk retention and preserves native vector geometry.</p>
+    </div>
+  </section>
 
-    <!-- Navigation Header -->
-    <header class="navbar site-header" role="banner">
-        <div class="nav-container">
-            <a href="/" class="brand-logo" id="brand-link" aria-label="CADConvert Homepage">
-                <div class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="3" width="26" height="26" rx="6" stroke="#00F0FF" stroke-width="2" stroke-dasharray="4 2"/>
-                        <path d="M8 24L16 8L24 24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="16" cy="8" r="2.5" fill="#00F0FF"/>
-                        <circle cx="8" cy="24" r="2.5" fill="#38BDF8"/>
-                        <circle cx="24" cy="24" r="2.5" fill="#38BDF8"/>
-                        <path d="M11 19H21" stroke="#00F0FF" stroke-width="2"/>
-                    </svg>
-                </div>
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <span class="brand-subtitle">CAD &amp; PDF VECTOR SUITE</span>
-                </div>
-            </a>
+  <section class="section-block">
+    <div class="container">
+      <h2 class="section-heading">CAD Converters</h2>
+      <p class="section-sub">Compile native CAD files into crisp vector PDF sheets.</p>
+      <div class="related-grid"><a href="/dxf-to-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dxf">DXF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-pdf">PDF</span>
+    </div>
+    <div class="tool-card-title">DXF to Vector PDF</div>
+    <p class="tool-card-desc">Convert AutoCAD DXF drawings into crisp, scale-accurate vector PDF sheets.</p>
+  </a>
+  <a href="/dwg-to-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dwg">DWG</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-pdf">PDF</span>
+    </div>
+    <div class="tool-card-title">DWG to Vector PDF</div>
+    <p class="tool-card-desc">Decode native AutoCAD DWG binary files directly into clean vector PDFs.</p>
+  </a>
+  <a href="/dxf-to-svg" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dxf">DXF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-svg">SVG</span>
+    </div>
+    <div class="tool-card-title">DXF to Layered SVG</div>
+    <p class="tool-card-desc">Export web-ready, laser-cutting vector SVG with &lt;g&gt; CAD layer groups.</p>
+  </a>
+  <a href="/dwg-to-svg" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dwg">DWG</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-svg">SVG</span>
+    </div>
+    <div class="tool-card-title">DWG to Layered SVG</div>
+    <p class="tool-card-desc">Translate AutoCAD DWG binaries directly into layered scalable SVG.</p>
+  </a>
+  <a href="/dxf-to-png" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dxf">DXF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-compress">PNG</span>
+    </div>
+    <div class="tool-card-title">DXF to High-DPI PNG</div>
+    <p class="tool-card-desc">Render sharp 150/300/600 DPI PNG images with white, black, or transparent background.</p>
+  </a>
+  <a href="/dwg-to-png" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dwg">DWG</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-compress">PNG</span>
+    </div>
+    <div class="tool-card-title">DWG to High-DPI PNG</div>
+    <p class="tool-card-desc">Rasterize native DWG drawings at up to 600 DPI directly in memory.</p>
+  </a>
+  <a href="/dxf-to-jpg" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dxf">DXF/DWG</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-resize">JPG</span>
+    </div>
+    <div class="tool-card-title">DXF / DWG to JPG</div>
+    <p class="tool-card-desc">Create compact, shareable 90-quality JPEG images from CAD drawings.</p>
+  </a>
+  <a href="/dwg-to-dxf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-dwg">DWG</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-dxf">DXF</span>
+    </div>
+    <div class="tool-card-title">DWG to DXF Converter</div>
+    <p class="tool-card-desc">Convert native AutoCAD DWG files to R12, 2000, 2007, 2013, or 2018 DXF.</p>
+  </a></div>
+    </div>
+  </section>
 
-            <button class="nav-menu-toggle" id="nav-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
+  <section class="section-block" style="padding-top:8px">
+    <div class="container">
+      <h2 class="section-heading">Drawing Set Tools</h2>
+      <p class="section-sub">Assemble, rescale, rotate, stamp, and optimize permit-ready PDF sets.</p>
+      <div class="related-grid"><a href="/merge-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-pdf">PDF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-pdf">PDF</span>
+    </div>
+    <div class="tool-card-title">Merge Drawing Sets</div>
+    <p class="tool-card-desc">Combine architectural, structural, and MEP sheets into one submittal PDF.</p>
+  </a>
+  <a href="/split-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-pdf">PDF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-svg">ZIP</span>
+    </div>
+    <div class="tool-card-title">Split &amp; Extract Sheets</div>
+    <p class="tool-card-desc">Extract specific sheet ranges or burst multi-page sets into individual PDFs.</p>
+  </a>
+  <a href="/resize-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-pdf">PDF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-resize">A1/A0</span>
+    </div>
+    <div class="tool-card-title">Resize Plans to A1/A0</div>
+    <p class="tool-card-desc">Rescale drawing sheets to ISO A0–A4 or custom dimensions without rasterizing.</p>
+  </a>
+  <a href="/rotate-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-pdf">PDF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-pdf">90°</span>
+    </div>
+    <div class="tool-card-title">Rotate Drawing Sheets</div>
+    <p class="tool-card-desc">Fix sideways title blocks and align landscape sheets in 90° increments.</p>
+  </a>
+  <a href="/stamp-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-pdf">PDF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-svg">STAMP</span>
+    </div>
+    <div class="tool-card-title">Stamp for Approval</div>
+    <p class="tool-card-desc">Apply vector &quot;FOR APPROVAL&quot; stamps, dates, and sheet markers in memory.</p>
+  </a>
+  <a href="/compress-pdf" class="tool-card lift">
+    <div class="badge-pair">
+      <span class="badge badge-pdf">PDF</span>
+      <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="badge badge-compress">SMALL</span>
+    </div>
+    <div class="tool-card-title">Compress for Permit Portals</div>
+    <p class="tool-card-desc">Optimize embedded raster underlays to meet municipal portal upload limits.</p>
+  </a></div>
+    </div>
+  </section>
 
-            <nav class="nav-links" id="site-nav" aria-label="Main Navigation">
-                <div class="nav-cad-group">
-                    <a href="/dxf-to-pdf" class="nav-link nav-link-cad" title="Convert AutoCAD DXF drawings to Vector PDF">
-                        <span class="nav-badge-dxf">DXF</span>
-                        <span>DXF to PDF</span>
-                    </a>
-                    <a href="/dwg-to-pdf" class="nav-link nav-link-cad" title="Convert native DWG drawings to Vector PDF">
-                        <span class="nav-badge-dwg">DWG</span>
-                        <span>DWG to PDF</span>
-                    </a>
-                </div>
-
-                <div class="nav-dropdown" id="tools-dropdown">
-                    <button class="nav-dropdown-toggle active" aria-expanded="false" id="tools-dropdown-btn">
-                        <span>Drawing Set Tools</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                    <div class="nav-dropdown-menu" id="tools-dropdown-menu">
-                        <div class="dropdown-group-title">Drawing Set Tools</div>
-                        <a href="/merge-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Merge Drawing Sets</span>
-                                <span class="dropdown-item-desc">Combine multi-sheet blueprint sets</span>
-                            </div>
-                        </a>
-                        <a href="/split-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3v18M8 3v18"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Split &amp; Extract Sheets</span>
-                                <span class="dropdown-item-desc">Extract pages by range or output ZIP</span>
-                            </div>
-                        </a>
-                        <a href="/resize-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Resize &amp; Rescale Pages</span>
-                                <span class="dropdown-item-desc">Fit to A0–A4 or custom plot sizes</span>
-                            </div>
-                        </a>
-                        <a href="/rotate-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Rotate Drawing Sheets</span>
-                                <span class="dropdown-item-desc">90°, 180°, 270° orientation fix</span>
-                            </div>
-                        </a>
-                        <a href="/stamp-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Approval &amp; Watermark Stamp</span>
-                                <span class="dropdown-item-desc">Vector text stamp &amp; date macros</span>
-                            </div>
-                        </a>
-                        <a href="/compress-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Compress for Portal Upload</span>
-                                <span class="dropdown-item-desc">Meet municipal permit upload limits</span>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/tools" class="dropdown-item active" aria-current="page">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">All Tools Directory</span>
-                                <span class="dropdown-item-desc">Browse full utility suite</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <a href="/#api-section" class="nav-link">API</a>
-                <a href="/#faq-section" class="nav-link">FAQ</a>
-            </nav>
-        </div>
-    </header>
-
-    <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero-section">
-            <div class="hero-badge">
-                <span class="badge-icon">🗂️</span>
-                <span>ENGINEERING TOOLKIT &bull; 100% IN-MEMORY</span>
-            </div>
-            <h1 class="hero-title">CAD &amp; PDF Multi-Tool Utility Suite</h1>
-            <p class="hero-subtitle">
-                High-performance vector tools engineered for architects, civil engineers, and document automation. 
-                Select a tool below to process files securely in volatile memory.
-            </p>
-        </section>
-
-        <!-- Tools Hub Grid -->
-        <section class="section" style="padding-top: 0;">
-            <!-- CAD Converters (Primary) -->
-            <div style="margin-bottom: 2.5rem;">
-                <div class="dropdown-group-title" style="margin-bottom: 0.75rem; font-size: 0.75rem; letter-spacing: 0.05em;">CAD Converters</div>
-                <div class="tools-grid">
-                    <!-- Tool 1: DXF to PDF -->
-                    <a href="/dxf-to-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon">DXF</div>
-                                <span class="tag tag-cyan">Vector CAD</span>
-                            </div>
-                            <h2 class="tool-card-title">DXF to Vector PDF</h2>
-                            <p class="tool-card-desc">
-                                Compile ASCII and binary AutoCAD DXF drawings into scalable, native vector PDF documents. Preserves lineweights, layers, and civil inspection hatches.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">.dxf</span>
-                                <span class="tag">Infinite Zoom</span>
-                                <span class="tag">Batch ZIP</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">Sub-second execution</span>
-                            <span class="tool-card-cta">Convert DXF &rarr;</span>
-                        </div>
-                    </a>
-
-                    <!-- Tool 2: DWG to PDF -->
-                    <a href="/dwg-to-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon blue-variant">DWG</div>
-                                <span class="tag tag-blue">Binary CAD</span>
-                            </div>
-                            <h2 class="tool-card-title">DWG to Vector PDF</h2>
-                            <p class="tool-card-desc">
-                                Upload native Autodesk DWG drawings and get a clean vector PDF back, converted on our servers in memory. Seamlessly routes through our LibreDWG bridge into clean-room vector output.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">.dwg</span>
-                                <span class="tag">AutoCAD R14–2026</span>
-                                <span class="tag">Zero Disk Retention</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">Headless CAD Bridge</span>
-                            <span class="tool-card-cta">Convert DWG &rarr;</span>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Drawing Set Tools (Post-Conversion) -->
-            <div>
-                <div class="dropdown-group-title" style="margin-bottom: 0.75rem; font-size: 0.75rem; letter-spacing: 0.05em;">Drawing Set Tools</div>
-                <div class="tools-grid">
-                    <!-- Tool 3: Merge Drawing Sets -->
-                    <a href="/merge-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-                                </div>
-                                <span class="tag">Lossless</span>
-                            </div>
-                            <h2 class="tool-card-title">Combine Multi-Sheet Sets</h2>
-                            <p class="tool-card-desc">
-                                Merge multiple CAD sheet plots and blueprint appendices into a unified master drawing set with lossless stream concatenation.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">Multi-Sheet</span>
-                                <span class="tag">Drag Reordering</span>
-                                <span class="tag">Vector Safe</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">Stream Merging</span>
-                            <span class="tool-card-cta">Merge Sheets &rarr;</span>
-                        </div>
-                    </a>
-
-                    <!-- Tool 4: Split & Extract Sheets -->
-                    <a href="/split-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3v18M8 3v18"/></svg>
-                                </div>
-                                <span class="tag">Extraction</span>
-                            </div>
-                            <h2 class="tool-card-title">Split &amp; Extract Sheets</h2>
-                            <p class="tool-card-desc">
-                                Isolate individual plan sheets by range (e.g. 1-3,5) or package single sheets into a clean ZIP archive for sub-contractors.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">Range Selection</span>
-                                <span class="tag">ZIP Packaging</span>
-                                <span class="tag">Sheet Isolation</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">In-Memory Splitter</span>
-                            <span class="tool-card-cta">Split Sheets &rarr;</span>
-                        </div>
-                    </a>
-
-                    <!-- Tool 5: Resize / Rescale Pages -->
-                    <a href="/resize-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                                </div>
-                                <span class="tag">Rescaling</span>
-                            </div>
-                            <h2 class="tool-card-title">Resize &amp; Rescale Plot Sizes</h2>
-                            <p class="tool-card-desc">
-                                Fit drawing sheets to standard architectural paper (A0, A1, A2, A3, A4) or custom dimensions with 100% vector scaling.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">A0 to A4</span>
-                                <span class="tag">Fit / 1:1 Scale</span>
-                                <span class="tag">Vector Matrix</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">Vector Transform</span>
-                            <span class="tool-card-cta">Resize Plot &rarr;</span>
-                        </div>
-                    </a>
-
-                    <!-- Tool 6: Rotate Drawing Sheets -->
-                    <a href="/rotate-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                                </div>
-                                <span class="tag">Orientation</span>
-                            </div>
-                            <h2 class="tool-card-title">Rotate Drawing Sheets</h2>
-                            <p class="tool-card-desc">
-                                Align landscape and portrait plans with 90°, 180°, or 270° orientation correction for selected pages or entire sets.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">90° / 180° / 270°</span>
-                                <span class="tag">Selective Pages</span>
-                                <span class="tag">Zero Loss</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">Lossless Rotate</span>
-                            <span class="tool-card-cta">Rotate Sheets &rarr;</span>
-                        </div>
-                    </a>
-
-                    <!-- Tool 7: Stamp / Watermark -->
-                    <a href="/stamp-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                </div>
-                                <span class="tag">Review &amp; Stamp</span>
-                            </div>
-                            <h2 class="tool-card-title">Approval &amp; Watermark Stamp</h2>
-                            <p class="tool-card-desc">
-                                Imprint vector text stamps ('FOR APPROVAL', date, sheet numbers) with opacity and position controls across drawing sheets.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">Vector Typography</span>
-                                <span class="tag">Date Macros</span>
-                                <span class="tag">Opacity Control</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">Vector Imprint</span>
-                            <span class="tool-card-cta">Add Stamp &rarr;</span>
-                        </div>
-                    </a>
-
-                    <!-- Tool 8: Compress PDF -->
-                    <a href="/compress-pdf" class="tool-hub-card">
-                        <div>
-                            <div class="tool-card-header">
-                                <div class="tool-card-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                                </div>
-                                <span class="tag">Permit Portals</span>
-                            </div>
-                            <h2 class="tool-card-title">Meet Portal Upload Limits</h2>
-                            <p class="tool-card-desc">
-                                Reduce drawing set file size by downsampling embedded raster underlays while safeguarding 100% of vector linework.
-                            </p>
-                            <div class="tool-card-tags">
-                                <span class="tag">3-Tier DPI</span>
-                                <span class="tag">Preserves Vectors</span>
-                                <span class="tag">Permit Ready</span>
-                            </div>
-                        </div>
-                        <div class="tool-card-footer">
-                            <span class="text-muted" style="font-size: 0.75rem;">Underlay Downsampler</span>
-                            <span class="tool-card-cta">Compress Set &rarr;</span>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Technical Suite Highlights -->
-        <section class="section" id="specs-section">
-            <div class="section-header">
-                <span class="section-tag">Architecture</span>
-                <h2 class="section-title">Built on a Modern Clean-Room Java Stack</h2>
-                <p class="section-subtitle">Engineered specifically to avoid bloated desktop CAD runtimes and disk-caching vulnerabilities.</p>
-            </div>
-
-            <div class="features-grid">
-                <div class="feature-item">
-                    <div class="feature-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                    </div>
-                    <h3>Native PDFBox Vector Paths</h3>
-                    <p>Unlike competitors that convert blueprints to pixelated JPEGs, our engine outputs native Adobe PDF vector geometries.</p>
-                </div>
-                <div class="feature-item">
-                    <div class="feature-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    </div>
-                    <h3>Volatile RAM Privacy</h3>
-                    <p>Every drawing and document is processed strictly in temporary computer memory and immediately reclaimed by garbage collection.</p>
-                </div>
-                <div class="feature-item">
-                    <div class="feature-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
-                    </div>
-                    <h3>Developer REST API</h3>
-                    <p>Every tool in our suite is accessible programmatically via simple HTTPS POST requests with cURL, Python, or Java.</p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer" role="contentinfo">
-        <div class="footer-container">
-            <div class="footer-col brand-col">
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <p class="footer-desc">Vector PDF conversion for AutoCAD DXF and DWG drawings, plus drawing-set tools for permit submissions. Files are processed in memory and never stored.</p>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Converters</h4>
-                <ul>
-                    <li><a href="/dxf-to-pdf">DXF to PDF</a></li>
-                    <li><a href="/dwg-to-pdf">DWG to PDF</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Drawing Set Tools</h4>
-                <ul>
-                    <li><a href="/merge-pdf">Merge Sheets</a></li>
-                    <li><a href="/split-pdf">Split Sheets</a></li>
-                    <li><a href="/resize-pdf">Resize Plot Size</a></li>
-                    <li><a href="/rotate-pdf">Rotate Sheets</a></li>
-                    <li><a href="/stamp-pdf">Approval Stamp</a></li>
-                    <li><a href="/compress-pdf">Compress for Portals</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="/privacy">Privacy Policy</a></li>
-                    <li><a href="/terms">Terms of Service</a></li>
-                    <li><a href="/#api-section">REST API Guide</a></li>
-                    <li><a href="mailto:support@docconvert.net">support@docconvert.net</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <div class="footer-bottom-container">
-                <span>&copy; 2026 CADConvert &middot; docconvert.net. All rights reserved.</span>
-                <span class="footer-tag">DXF &bull; DWG &bull; Vector PDF</span>
-            </div>
-        </div>
-    </footer>
-
-    <script src="/app.js?v=4"></script>
+  <section id="api-section" class="section-block">
+    <div class="container">
+      <h2 class="section-heading">REST API Endpoints</h2>
+      <p class="section-sub">Automate CAD conversion and drawing set assembly directly from your backend or CI pipeline.</p>
+      <div class="compare-card" style="font-family:var(--mono);font-size:13px;line-height:1.8;overflow-x:auto">
+        <div><strong>POST /api/convert</strong> &mdash; Convert DXF or DWG to Vector PDF (multipart <code>file</code>, <code>hatchMode</code>, <code>layers</code>, <code>format=json</code>)</div>
+        <div><strong>POST /api/convert/dxf-to-svg</strong> &mdash; Convert DXF to layered vector SVG (<code>includeLayers</code>, <code>excludeLayers</code>, <code>monochrome</code>)</div>
+        <div><strong>POST /api/convert/dwg-to-svg</strong> &mdash; Convert DWG binary to layered vector SVG</div>
+        <div><strong>POST /api/convert/dxf-to-png</strong> &mdash; Render DXF to PNG (<code>dpi=150|300|600</code>, <code>background=white|black|transparent</code>)</div>
+        <div><strong>POST /api/convert/dwg-to-png</strong> &mdash; Render DWG binary to PNG</div>
+        <div><strong>POST /api/convert/dxf-to-jpg</strong> &mdash; Render DXF or DWG to quality-90 JPG (<code>dpi=150|300|600</code>, <code>background=white|black</code>)</div>
+        <div><strong>POST /api/convert/dwg-to-dxf</strong> &mdash; Translate DWG to ASCII DXF (<code>dxfVersion=R12|2000|2007|2013|2018</code>)</div>
+        <div><strong>POST /api/pdf/merge</strong> &mdash; Concatenate 2+ PDF files into one set</div>
+        <div><strong>POST /api/pdf/split</strong> &mdash; Extract <code>pages</code> or burst with <code>mode=split_zip</code></div>
+        <div><strong>POST /api/pdf/resize</strong> &mdash; Rescale to <code>size=a0..a4|custom</code>, <code>scaleMode=fit|fill|keep</code>, <code>orientation=auto|portrait|landscape</code></div>
+        <div><strong>POST /api/pdf/rotate</strong> &mdash; Rotate <code>angle=90|180|270</code> on <code>pages</code></div>
+        <div><strong>POST /api/pdf/stamp</strong> &mdash; Apply vector stamp with <code>text</code>, <code>position</code>, <code>color</code>, <code>opacity</code>, <code>size</code>, <code>border</code></div>
+        <div><strong>POST /api/pdf/compress</strong> &mdash; Optimize raster underlays with <code>level=low|medium|high</code></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <span>&copy; 2026 CADConvert · 100% in-memory CAD &amp; drawing set tools</span>
+    <div class="footer-links">
+      <a href="/tools">All tools</a>
+      <a href="/tools#api-section">REST API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<script src="/app.js"></script>
 </body>
 </html>

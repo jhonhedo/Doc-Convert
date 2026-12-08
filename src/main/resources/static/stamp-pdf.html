@@ -1,357 +1,325 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stamp & Watermark PDF - Engineering Approval Stamps | CADConvert</title>
-    <meta name="description" content="Apply vector stamps and watermarks to PDF drawing sets online. Imprint 'FOR APPROVAL', revision marks, dates, and sheet tags with opacity controls and zero rasterization.">
-    <link rel="canonical" href="https://docconvert.net/stamp-pdf">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-
-    <!-- Open Graph Metadata -->
-    <meta property="og:title" content="Stamp & Watermark PDF - Engineering Approval Stamps | CADConvert">
-    <meta property="og:description" content="Imprint crisp vector stamps ('FOR APPROVAL', date, sheet number) on architectural blueprints and engineering sets in volatile RAM.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://docconvert.net/stamp-pdf">
-
-    <link rel="stylesheet" href="/styles.css?v=4">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stamp PDF Drawings for Approval &amp; Issue | CADConvert</title>
+  <meta name="description" content="Imprint vector text stamps (&quot;FOR APPROVAL&quot;, &quot;ISSUED FOR CONSTRUCTION&quot;, dates, sheet numbers) onto CAD PDFs with position and opacity controls.">
+  <link rel="canonical" href="https://docconvert.net/stamp-pdf">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are stamps searchable vector text?","acceptedAnswer":{"@type":"Answer","text":"Yes. Stamps are written as native PDF vector text with ExtGState transparency."}},{"@type":"Question","name":"What dynamic macros are supported?","acceptedAnswer":{"@type":"Answer","text":"Include {DATE} for the current ISO date or {SHEET} for the 1-based sheet number."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Stamp Drawings for Approval & Issue","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://docconvert.net/stamp-pdf","description":"Imprint vector text stamps (\"FOR APPROVAL\", \"ISSUED FOR CONSTRUCTION\", dates, sheet numbers) onto CAD PDFs with position and opacity controls."}</script>
 </head>
-<body class="blueprint-theme">
-    <div class="cad-bg-grid" aria-hidden="true"></div>
+<body>
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="CADConvert Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16L12 8L16 16"/><path d="M9.5 13.5h5"/></svg>
+      </span>
+      <span>CADConvert</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/dxf-to-pdf" class="nav-link">Converters</a>
+      <a href="/tools" class="nav-link is-active">Drawing set tools</a>
+      <a href="/tools#api-section" class="nav-link">REST API</a>
+      <a href="/privacy" class="nav-link">Privacy</a>
+    </nav>
+    <div class="trust-pill">
+      <span class="trust-dot" aria-hidden="true"></span>
+      <span>No sign-up · files never stored</span>
+    </div>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
 
-    <!-- Navigation Header -->
-    <header class="navbar site-header" role="banner">
-        <div class="nav-container">
-            <a href="/" class="brand-logo" id="brand-link" aria-label="CADConvert Homepage">
-                <div class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="3" width="26" height="26" rx="6" stroke="#00F0FF" stroke-width="2" stroke-dasharray="4 2"/>
-                        <path d="M8 24L16 8L24 24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="16" cy="8" r="2.5" fill="#00F0FF"/>
-                        <circle cx="8" cy="24" r="2.5" fill="#38BDF8"/>
-                        <circle cx="24" cy="24" r="2.5" fill="#38BDF8"/>
-                        <path d="M11 19H21" stroke="#00F0FF" stroke-width="2"/>
-                    </svg>
+<main>
+  <!-- 2. Hero -->
+  <section class="hero-wrap">
+    <div class="hero-grid-layer grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content fade">
+      <div class="news-pill">
+        <span class="news-badge">New</span>
+        <span>Vector typography stamps · {DATE} &amp; {SHEET} macros</span>
+      </div>
+      <h1 class="hero-title">Stamp Drawings for Approval &amp; Issue</h1>
+      <p class="hero-desc">Imprint crisp vector stamps such as &quot;FOR APPROVAL&quot;, dates, and sheet numbers onto PDF drawings with full opacity and placement control.</p>
+    </div>
+  </section>
+
+  <!-- 3. Tool Row -->
+  <section class="tool-section" id="tool-workspace" data-tool="stamp" aria-label="Stamp Drawings for Approval &amp; Issue Workspace">
+    <div class="container">
+      <div class="tool-row">
+        <div class="upload-col">
+          <div class="beam">
+            <div class="beam-inner upload-card-inner">
+              <div id="drop-zone" class="drop">
+                <input type="file" id="file-input" class="sr-only" aria-label="Upload files" accept=".pdf">
+                <div class="cloud" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </div>
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <span class="brand-subtitle">CAD &amp; PDF VECTOR SUITE</span>
+                <div class="drop-title">Drop a PDF drawing set here</div>
+                <div class="drop-limits">Supports .pdf up to 25 MB · Pure vector text overlay</div>
+                <div class="drop-actions">
+                  
+                  <button type="button" id="btn-choose" class="btn btn-outline">Choose PDF file</button>
                 </div>
-            </a>
+              </div>
 
-            <button class="nav-menu-toggle" id="nav-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
-
-            <nav class="nav-links" id="site-nav" aria-label="Main Navigation">
-                <div class="nav-cad-group">
-                    <a href="/dxf-to-pdf" class="nav-link nav-link-cad" title="Convert AutoCAD DXF drawings to Vector PDF">
-                        <span class="nav-badge-dxf">DXF</span>
-                        <span>DXF to PDF</span>
-                    </a>
-                    <a href="/dwg-to-pdf" class="nav-link nav-link-cad" title="Convert native DWG drawings to Vector PDF">
-                        <span class="nav-badge-dwg">DWG</span>
-                        <span>DWG to PDF</span>
-                    </a>
+              <div id="queue-block" class="queue-block" hidden>
+                <div class="queue-head">
+                  <span class="queue-label">Queue</span>
+                  <span id="queue-counter" class="queue-counter">0 of 0 done</span>
                 </div>
+                <div id="queue-rows" class="queue-rows"></div>
+              </div>
 
-                <div class="nav-dropdown" id="tools-dropdown">
-                    <button class="nav-dropdown-toggle active" aria-expanded="false" id="tools-dropdown-btn">
-                        <span>Drawing Set Tools</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                    <div class="nav-dropdown-menu" id="tools-dropdown-menu">
-                        <div class="dropdown-group-title">Drawing Set Tools</div>
-                        <a href="/merge-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Merge Drawing Sets</span>
-                                <span class="dropdown-item-desc">Combine multi-sheet blueprint sets</span>
-                            </div>
-                        </a>
-                        <a href="/split-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3v18M8 3v18"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Split &amp; Extract Sheets</span>
-                                <span class="dropdown-item-desc">Extract pages by range or output ZIP</span>
-                            </div>
-                        </a>
-                        <a href="/resize-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Resize &amp; Rescale Pages</span>
-                                <span class="dropdown-item-desc">Fit to A0–A4 or custom plot sizes</span>
-                            </div>
-                        </a>
-                        <a href="/rotate-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Rotate Drawing Sheets</span>
-                                <span class="dropdown-item-desc">90°, 180°, 270° orientation fix</span>
-                            </div>
-                        </a>
-                        <a href="/stamp-pdf" class="dropdown-item active" aria-current="page">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Approval &amp; Watermark Stamp</span>
-                                <span class="dropdown-item-desc">Vector text stamp &amp; date macros</span>
-                            </div>
-                        </a>
-                        <a href="/compress-pdf" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">Compress for Portal Upload</span>
-                                <span class="dropdown-item-desc">Meet municipal permit upload limits</span>
-                            </div>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="/tools" class="dropdown-item">
-                            <div class="dropdown-item-icon">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                            </div>
-                            <div class="dropdown-item-info">
-                                <span class="dropdown-item-title">All Tools Directory</span>
-                                <span class="dropdown-item-desc">Browse full utility suite</span>
-                            </div>
-                        </a>
-                    </div>
+              <div id="chain-bar" class="chain-bar" hidden>
+        <span class="chain-label">Next step:</span>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/compress-pdf">Compress for portal</button>
+        <button type="button" class="btn btn-outline btn-sm" data-chain-to="/merge-pdf">Merge with set</button>
+      </div>
+
+              <div class="upload-footer">
+                <span class="memory-note">Processed in memory &middot; deleted after download</span>
+                <div class="footer-btns">
+                  <button type="button" id="btn-clear" class="btn btn-outline btn-sm" hidden>Clear</button>
+                  
                 </div>
-
-                <a href="/#api-section" class="nav-link">API</a>
-                <a href="/#faq-section" class="nav-link">FAQ</a>
-            </nav>
+              </div>
+            </div>
+          </div>
         </div>
-    </header>
 
-    <main class="main-content">
-        <!-- Hero Section -->
-        <section class="hero-section">
-            <div class="hero-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                <span>Engineering approval &amp; stamp tool</span>
-            </div>
-            <h1 class="hero-title">Stamp &amp; Watermark PDF Drawings</h1>
-            <p class="hero-subtitle">
-                Imprint crisp vector stamps ("FOR APPROVAL", "ISSUED FOR CONSTRUCTION", dates, sheet markers) with opacity controls.
-                Uses <strong class="text-cyan">100% vector typography</strong> with zero rasterization.
-            </p>
-        </section>
-
-        <!-- Stamp Interface -->
-        <section class="converter-wrapper" id="stamp-section" aria-label="PDF Stamp Utility">
-            <div class="converter-card" id="stamp-dropzone">
-                <div class="dropzone-content" id="stamp-empty-view">
-                    <div class="cad-crosshair-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="12" y="12" width="40" height="40" rx="4" stroke="#00F0FF" stroke-width="2"/>
-                            <path d="M20 44L44 20" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
-                            <rect x="22" y="24" width="20" height="16" rx="2" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="2 2"/>
-                        </svg>
-                    </div>
-
-                    <h2 class="drop-title">Select PDF Document to Stamp</h2>
-                    <p class="drop-desc">Drag and drop a PDF drawing set or click to browse</p>
-
-                    <div class="drop-buttons">
-                        <label for="stamp-input" class="btn btn-primary btn-lg" tabindex="0" role="button">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                            <span>Select PDF File</span>
-                        </label>
-                        <input type="file" id="stamp-input" accept=".pdf" style="display: none;">
-                    </div>
-
-                    <div class="drop-limits">
-                        <span>Max file size: 25 MB</span>
-                        <span class="dot-separator">•</span>
-                        <span>Vector Text &amp; Border Stamps</span>
-                        <span class="dot-separator">•</span>
-                        <span>Dynamic Date &amp; Sheet Macros</span>
-                    </div>
-                </div>
-
-                <!-- Active Stamp Options Container -->
-                <div class="compress-options-container" id="stamp-active-container" style="display: none;">
-                    <div class="compress-file-header">
-                        <div>
-                            <h3 id="stamp-file-display">document.pdf</h3>
-                            <span class="queue-size" id="stamp-file-orig-size">0 KB</span>
-                        </div>
-                        <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-stamp-remove">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
-                            <span>Change File</span>
-                        </button>
-                    </div>
-
-                    <!-- Stamp Text Input & Presets -->
-                    <div>
-                        <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">Stamp Text</h4>
-                        <input type="text" id="stamp-text-input" class="form-input" value="FOR APPROVAL" style="width: 100%; padding: 0.6rem 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-family: var(--font-mono); font-size: 1rem; font-weight: 600;">
-                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
-                            <button type="button" class="btn btn-ghost btn-sm stamp-preset-pill" data-text="FOR APPROVAL">FOR APPROVAL</button>
-                            <button type="button" class="btn btn-ghost btn-sm stamp-preset-pill" data-text="ISSUED FOR REVIEW">ISSUED FOR REVIEW</button>
-                            <button type="button" class="btn btn-ghost btn-sm stamp-preset-pill" data-text="PRELIMINARY">PRELIMINARY</button>
-                            <button type="button" class="btn btn-ghost btn-sm stamp-preset-pill" data-text="CONFIDENTIAL">CONFIDENTIAL</button>
-                            <button type="button" class="btn btn-ghost btn-sm stamp-preset-pill" data-text="{date} - {sheet}">Date &amp; Sheet</button>
-                        </div>
-                    </div>
-
-                    <!-- Stamp Controls Grid -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1rem;">
-                        <div>
-                            <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">Position</h4>
-                            <select id="stamp-position" style="width: 100%; padding: 0.6rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary);">
-                                <option value="diagonal" selected>Diagonal (Center 45°)</option>
-                                <option value="top-left">Top-Left</option>
-                                <option value="top-right">Top-Right</option>
-                                <option value="bottom-left">Bottom-Left</option>
-                                <option value="bottom-right">Bottom-Right</option>
-                                <option value="center">Center</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">Color</h4>
-                            <select id="stamp-color" style="width: 100%; padding: 0.6rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary);">
-                                <option value="#DC2626" selected>Approval Red (#DC2626)</option>
-                                <option value="#D97706">Amber Review (#D97706)</option>
-                                <option value="#2563EB">Engineering Blue (#2563EB)</option>
-                                <option value="#10B981">Approved Green (#10B981)</option>
-                                <option value="#4B5563">Watermark Gray (#4B5563)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">Opacity: <span id="stamp-opacity-val">50%</span></h4>
-                            <input type="range" id="stamp-opacity-slider" min="10" max="100" value="50" style="width: 100%; accent-color: var(--cyan-primary);">
-                        </div>
-
-                        <div>
-                            <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">Font Size: <span id="stamp-size-val">36 pt</span></h4>
-                            <input type="range" id="stamp-size-slider" min="12" max="96" value="36" style="width: 100%; accent-color: var(--cyan-primary);">
-                        </div>
-                    </div>
-
-                    <!-- Stamp Border Box Option & Pages -->
-                    <div style="display: flex; gap: 2rem; align-items: center; margin-top: 1rem; flex-wrap: wrap;">
-                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-primary); font-size: 0.9rem;">
-                            <input type="checkbox" id="stamp-border-cb" checked style="accent-color: var(--cyan-primary); width: 16px; height: 16px;">
-                            <span>Draw Engineering Border Box</span>
-                        </label>
-                        <div style="flex: 1; min-width: 200px;">
-                            <input type="text" id="stamp-range-input" class="form-input" placeholder="Pages: all or 1-3,5" value="all" style="width: 100%; padding: 0.5rem 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-family: var(--font-mono); font-size: 0.85rem;">
-                        </div>
-                    </div>
-
-                    <div style="text-align: center; margin-top: 1.25rem;">
-                        <button type="button" class="btn btn-primary btn-lg" id="btn-execute-stamp">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            <span>Apply Stamp Now</span>
-                        </button>
-                    </div>
-
-                    <!-- Result Box -->
-                    <div class="compression-result-card" id="stamp-result-box" style="display: none; margin-top: 1.5rem;">
-                        <h4 style="color: var(--cyan-primary); margin-bottom: 1rem; font-size: 1.1rem; text-align: center;">Stamp Applied Successfully!</h4>
-                        <div class="result-metrics-grid">
-                            <div class="result-metric">
-                                <div class="result-metric-label">Stamp Imprint</div>
-                                <div class="result-metric-val" id="res-stamp-text">FOR APPROVAL</div>
-                            </div>
-                            <div class="result-metric">
-                                <div class="result-metric-label">Stamped Sheets</div>
-                                <div class="result-metric-val" id="res-stamp-count">0</div>
-                            </div>
-                            <div class="result-metric">
-                                <div class="result-metric-label">Total Sheets</div>
-                                <div class="result-metric-val" id="res-stamp-total">0</div>
-                            </div>
-                        </div>
-
-                        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.25rem;">
-                            <button type="button" class="btn btn-primary btn-md" id="btn-download-stamp">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                                <span>Download Stamped PDF</span>
-                            </button>
-                        </div>
-
-                        <!-- Chained Next Steps -->
-                        <div class="chain-next-card">
-                            <span class="chain-next-title">Next Step:</span>
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-stamp-chain-merge">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-                                <span>Merge with other sheets</span>
-                            </button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-stamp-chain-compress">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-                                <span>Compress for portal</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer" role="contentinfo">
-        <div class="footer-container">
-            <div class="footer-col brand-col">
-                <div class="brand-text">
-                    <span class="brand-title">CAD<span class="highlight">Convert</span></span>
-                    <p class="footer-desc">Vector PDF conversion for AutoCAD DXF and DWG drawings, plus drawing-set tools for permit submissions. Files are processed in memory and never stored.</p>
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Converters</h4>
-                <ul>
-                    <li><a href="/dxf-to-pdf">DXF to PDF</a></li>
-                    <li><a href="/dwg-to-pdf">DWG to PDF</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Drawing Set Tools</h4>
-                <ul>
-                    <li><a href="/merge-pdf">Merge Sheets</a></li>
-                    <li><a href="/split-pdf">Split Sheets</a></li>
-                    <li><a href="/resize-pdf">Resize Plot Size</a></li>
-                    <li><a href="/rotate-pdf">Rotate Sheets</a></li>
-                    <li><a href="/stamp-pdf">Approval Stamp</a></li>
-                    <li><a href="/compress-pdf">Compress for Portals</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="/privacy">Privacy Policy</a></li>
-                    <li><a href="/terms">Terms of Service</a></li>
-                    <li><a href="/#api-section">REST API Guide</a></li>
-                    <li><a href="mailto:support@docconvert.net">support@docconvert.net</a></li>
-                </ul>
-            </div>
+        <aside class="options-col" aria-label="Tool Options">
+          <div class="options-card lift">
+      <h2 class="options-title">Vector stamp options</h2>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-stamp-text">Stamp text</label>
+        <input type="text" id="opt-stamp-text" class="opt-input" value="FOR APPROVAL" placeholder="e.g. FOR APPROVAL · {DATE}">
+      </div>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-stamp-pos">Position</label>
+        <select id="opt-stamp-pos" class="opt-select">
+          <option value="DIAGONAL" selected>Diagonal Center</option>
+          <option value="TOP_RIGHT">Top Right</option>
+          <option value="BOTTOM_RIGHT">Bottom Right (Title Block)</option>
+          <option value="BOTTOM_LEFT">Bottom Left</option>
+          <option value="TOP_LEFT">Top Left</option>
+          <option value="CENTER">Center Horizontal</option>
+        </select>
+      </div>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-stamp-color">Ink color</label>
+        <select id="opt-stamp-color" class="opt-select">
+          <option value="#DC2626" selected>Engineering Red</option>
+          <option value="#2563EB">Blueprint Blue</option>
+          <option value="#15803D">Approval Green</option>
+          <option value="#09090B">Black</option>
+        </select>
+      </div>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-stamp-opacity"><span>Opacity</span><span id="opt-stamp-opacity-val" class="queue-counter">45%</span></label>
+        <input type="range" id="opt-stamp-opacity" class="opt-range" min="0.1" max="1" step="0.05" value="0.45">
+      </div>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-stamp-size"><span>Font size</span><span id="opt-stamp-size-val" class="queue-counter">48 pt</span></label>
+        <input type="range" id="opt-stamp-size" class="opt-range" min="12" max="120" step="2" value="48">
+      </div>
+      <div class="opt-group">
+        <div class="switch-row">
+          <span class="switch-label" id="lbl-stamp-border">Draw stamp frame</span>
+          <button type="button" id="opt-stamp-border" class="switch-btn" aria-pressed="true" aria-labelledby="lbl-stamp-border">
+            <span class="knob"></span>
+          </button>
         </div>
-        <div class="footer-bottom">
-            <div class="footer-bottom-container">
-                <span>&copy; 2026 CADConvert &middot; docconvert.net. All rights reserved.</span>
-                <span class="footer-tag">DXF &bull; DWG &bull; Vector PDF</span>
-            </div>
-        </div>
-    </footer>
+      </div>
+      <div class="opt-group">
+        <label class="opt-label" for="opt-stamp-pages">Target pages</label>
+        <input type="text" id="opt-stamp-pages" class="opt-input" value="all" placeholder="all or 1-3,5">
+      </div>
+      <button type="button" id="btn-run-tool" class="btn btn-primary btn-full">Apply vector stamp</button>
+    </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
-    <script src="/app.js?v=4"></script>
+  <!-- 4. Feature Line -->
+  <section class="container" aria-label="Key capabilities">
+    <div class="feature-line">
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Pure vector Helvetica text</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>6 placement presets</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Dynamic {DATE} &amp; {SHEET}</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Adjustable opacity &amp; frame</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Related Tools -->
+  <section class="section-block" aria-labelledby="related-heading">
+    <div class="container">
+      <h2 id="related-heading" class="section-heading">Related drawing set tools</h2>
+      <p class="section-sub">Chain your converted CAD sheets directly into layout, stamping, and portal optimization.</p>
+      <div class="related-grid">
+        <a href="/resize-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-resize">A1/A0</span>
+          </div>
+          <div class="tool-card-title">Resize Plans to A1/A0</div>
+          <p class="tool-card-desc">Rescale drawing sheets to ISO A0–A4 or custom dimensions without rasterizing.</p>
+        </a>
+        <a href="/merge-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">Merge Drawing Sets</div>
+          <p class="tool-card-desc">Combine architectural, structural, and MEP sheets into one submittal PDF.</p>
+        </a>
+        <a href="/compress-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-compress">SMALL</span>
+          </div>
+          <div class="tool-card-title">Compress for Permit Portals</div>
+          <p class="tool-card-desc">Optimize embedded raster underlays to meet municipal portal upload limits.</p>
+        </a>
+        <a href="/rotate-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-pdf">PDF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">90°</span>
+          </div>
+          <div class="tool-card-title">Rotate Drawing Sheets</div>
+          <p class="tool-card-desc">Fix sideways title blocks and align landscape sheets in 90° increments.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Use Cases & Before/After -->
+  <section class="section-block" aria-labelledby="usecases-heading">
+    <div class="container">
+      <h2 id="usecases-heading" class="section-heading">When to stamp drawing sheets</h2>
+      <p class="section-sub">Mark submittal status clearly without flattening CAD linework into images.</p>
+      <div class="usecases-grid">
+        <div class="usecase-card lift">
+          <span class="usecase-num">01</span>
+          <h3 class="usecase-title">Preliminary &amp; approval sets</h3>
+          <p class="usecase-desc">Add translucent diagonal &quot;FOR APPROVAL&quot; watermarks across every sheet.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">02</span>
+          <h3 class="usecase-title">Title block issue stamps</h3>
+          <p class="usecase-desc">Place crisp framed &quot;ISSUED FOR CONSTRUCTION&quot; stamps in the bottom-right corner.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">03</span>
+          <h3 class="usecase-title">Batch sheet numbering</h3>
+          <p class="usecase-desc">Use {DATE} and {SHEET} macros to automatically label multi-page sets.</p>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-grid">
+          <div class="compare-frame">
+            <span class="compare-tag">BEFORE · UNMARKED DRAWING</span>
+            <img src="/assets/before_stamp.png" alt="Unmarked PDF drawing sheet" width="520" height="220" loading="lazy">
+          </div>
+          <div class="compare-frame">
+            <span class="compare-tag">AFTER · VECTOR APPROVAL STAMP</span>
+            <img src="/assets/after_stamp.png" alt="Stamped PDF drawing sheet" width="520" height="220" loading="lazy">
+          </div>
+        </div>
+        <p class="compare-caption">Vector typography overlays cleanly over underlying CAD geometry.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="section-block" aria-labelledby="faq-heading">
+    <div class="container faq-wrap">
+      <h2 id="faq-heading" class="section-heading" style="text-align:center;margin-bottom:24px;">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Are stamps searchable vector text?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Yes. Stamps are written as native PDF vector text with ExtGState transparency.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What dynamic macros are supported?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Include {DATE} for the current ISO date or {SHEET} for the 1-based sheet number.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="preview-title">Sheet Preview</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="btn-preview-dl" class="btn btn-primary btn-sm">Download PDF</button>
+        <button type="button" id="btn-close-preview" class="icon-btn" aria-label="Close preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="preview-img" src="" alt="Converted PDF page preview">
+    </div>
+  </div>
+</div>
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <span>&copy; 2026 CADConvert · 100% in-memory CAD &amp; drawing set tools</span>
+    <div class="footer-links">
+      <a href="/tools">All tools</a>
+      <a href="/tools#api-section">REST API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<script src="/app.js"></script>
 </body>
 </html>

@@ -67,6 +67,47 @@ public class DwgConverterBridge {
      * @throws DwgBridgeException if dwg2dxf is missing or conversion fails.
      */
     public static String convertDwgToDxf(byte[] dwgBytes) throws IOException {
+        return convertDwgToDxf(dwgBytes, "2013");
+    }
+
+    /**
+     * Maps requested DXF version label to LibreDWG dwg2dxf --as flag value.
+     */
+    public static String normalizeDxfVersionFlag(String dxfVersion) {
+        if (dxfVersion == null || dxfVersion.trim().isEmpty()) return "r2013";
+        switch (dxfVersion.trim().toUpperCase()) {
+            case "R12":
+            case "AC1009":
+                return "r12";
+            case "2000":
+            case "R2000":
+            case "AC1015":
+                return "r2000";
+            case "2007":
+            case "R2007":
+            case "AC1021":
+                return "r2007";
+            case "2018":
+            case "R2018":
+            case "AC1032":
+                return "r2018";
+            case "2013":
+            case "R2013":
+            case "AC1027":
+            default:
+                return "r2013";
+        }
+    }
+
+    /**
+     * Converts a DWG binary byte array into DXF string content for a target DXF version.
+     *
+     * @param dwgBytes Raw DWG binary file bytes.
+     * @param dxfVersion Target DXF version (R12, 2000, 2007, 2013, 2018).
+     * @return Converted DXF text content ready for DxfToPdfConverter or download.
+     * @throws DwgBridgeException if dwg2dxf is missing or conversion fails.
+     */
+    public static String convertDwgToDxf(byte[] dwgBytes, String dxfVersion) throws IOException {
         if (dwgBytes == null || dwgBytes.length == 0) {
             throw new IllegalArgumentException("DWG byte stream is empty.");
         }
@@ -81,6 +122,7 @@ public class DwgConverterBridge {
             );
         }
 
+        String versionFlag = normalizeDxfVersionFlag(dxfVersion);
         Path tempDir = getVolatileTempDir();
         Path tempDwg = Files.createTempFile(tempDir, "cadconvert_input_", ".dwg");
         Path tempDxf = Files.createTempFile(tempDir, "cadconvert_output_", ".dxf");
@@ -89,10 +131,12 @@ public class DwgConverterBridge {
             // Write incoming DWG bytes to ephemeral storage
             Files.write(tempDwg, dwgBytes);
 
-            // Execute: dwg2dxf -y -o <tempDxf> <tempDwg>
+            // Execute: dwg2dxf -y --as <version> -o <tempDxf> <tempDwg>
             ProcessBuilder pb = new ProcessBuilder(
                     binary,
                     "-y",
+                    "--as",
+                    versionFlag,
                     "-o",
                     tempDxf.toAbsolutePath().toString(),
                     tempDwg.toAbsolutePath().toString()

@@ -8,6 +8,7 @@ import com.converter.dxf.pdf.PdfResizeService;
 import com.converter.dxf.pdf.PdfRotateService;
 import com.converter.dxf.pdf.PdfSplitService;
 import com.converter.dxf.pdf.PdfStampService;
+import com.converter.dxf.render.CadConversionOptions;
 import com.converter.dxf.render.hatch.DynamicHatchRuleEngine;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
@@ -60,7 +61,8 @@ public class DxfServer {
         this.host = host;
         this.port = port;
         this.server = HttpServer.create(new InetSocketAddress(host, port), 0);
-        this.server.setExecutor(Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors() * 2)));
+        this.server
+                .setExecutor(Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors() * 2)));
 
         setupRoutes();
     }
@@ -69,7 +71,10 @@ public class DxfServer {
         String env = System.getenv("MAX_UPLOAD_SIZE_MB");
         int mb = DEFAULT_MAX_UPLOAD_MB;
         if (env != null && !env.trim().isEmpty()) {
-            try { mb = Integer.parseInt(env.trim()); } catch (NumberFormatException ignored) {}
+            try {
+                mb = Integer.parseInt(env.trim());
+            } catch (NumberFormatException ignored) {
+            }
         }
         return mb * 1024 * 1024;
     }
@@ -78,7 +83,10 @@ public class DxfServer {
         String env = System.getenv("MAX_CONCURRENT_CONVERSIONS");
         int max = 3;
         if (env != null && !env.trim().isEmpty()) {
-            try { max = Integer.parseInt(env.trim()); } catch (NumberFormatException ignored) {}
+            try {
+                max = Integer.parseInt(env.trim());
+            } catch (NumberFormatException ignored) {
+            }
         }
         return Math.max(1, max);
     }
@@ -90,6 +98,14 @@ public class DxfServer {
         // CAD to PDF Conversion endpoints
         server.createContext("/api/convert", new ConvertHandler());
         server.createContext("/api/convert/dwg", new ConvertHandler());
+
+        // CAD to SVG, PNG, JPG, and DWG->DXF endpoints
+        server.createContext("/api/convert/dxf-to-svg", new FormatConvertHandler("svg", false));
+        server.createContext("/api/convert/dwg-to-svg", new FormatConvertHandler("svg", true));
+        server.createContext("/api/convert/dxf-to-png", new FormatConvertHandler("png", false));
+        server.createContext("/api/convert/dwg-to-png", new FormatConvertHandler("png", true));
+        server.createContext("/api/convert/dxf-to-jpg", new FormatConvertHandler("jpg", false));
+        server.createContext("/api/convert/dwg-to-dxf", new FormatConvertHandler("dxf", true));
 
         // Preview endpoint (converts & renders Page 1 to PNG thumbnail)
         server.createContext("/api/preview", new PreviewHandler());
@@ -126,7 +142,8 @@ public class DxfServer {
         System.out.println(" Health Check:          http://" + host + ":" + port + "/api/health");
         System.out.println(" Max Upload Limit:      " + (MAX_UPLOAD_BYTES / (1024 * 1024)) + " MB");
         System.out.println(" Max Concurrency:       " + MAX_CONCURRENT_CONVERSIONS + " workers");
-        System.out.println(" LibreDWG CLI Bridge:   " + (DwgConverterBridge.isDwg2DxfAvailable() ? "AVAILABLE" : "CONTAINER-ONLY"));
+        System.out.println(" LibreDWG CLI Bridge:   "
+                + (DwgConverterBridge.isDwg2DxfAvailable() ? "AVAILABLE" : "CONTAINER-ONLY"));
         System.out.println(" Storage Policy:        100% In-Memory (Zero Disk Retention)");
         System.out.println("=================================================================");
     }
@@ -144,7 +161,8 @@ public class DxfServer {
             if (("--port".equals(args[i]) || "-p".equals(args[i])) && i + 1 < args.length) {
                 try {
                     port = Integer.parseInt(args[++i]);
-                } catch (NumberFormatException ignored) {}
+                } catch (NumberFormatException ignored) {
+                }
             } else if (("--host".equals(args[i]) || "-h".equals(args[i])) && i + 1 < args.length) {
                 host = args[++i];
             }
@@ -152,9 +170,13 @@ public class DxfServer {
 
         // Support environment variables / system properties
         String envPort = System.getenv("PORT");
-        if (envPort == null) envPort = System.getProperty("port");
+        if (envPort == null)
+            envPort = System.getProperty("port");
         if (envPort != null) {
-            try { port = Integer.parseInt(envPort); } catch (NumberFormatException ignored) {}
+            try {
+                port = Integer.parseInt(envPort);
+            } catch (NumberFormatException ignored) {
+            }
         }
 
         try {
@@ -193,10 +215,9 @@ public class DxfServer {
 
             String json = String.format(
                     "{\"status\":\"UP\",\"service\":\"CADConvert Multi-Tool Suite\",\"version\":\"1.2.0\"," +
-                    "\"uptimeSeconds\":%d,\"maxUploadMb\":%d,\"dwgBridgeAvailable\":%b," +
-                    "\"jvmMemoryMb\":{\"free\":%d,\"total\":%d},\"tools\":[\"dxf-to-pdf\",\"dwg-to-pdf\",\"merge-pdf\",\"compress-pdf\"]}",
-                    uptimeSec, (MAX_UPLOAD_BYTES / (1024 * 1024)), dwgBridge, freeMem, totalMem
-            );
+                            "\"uptimeSeconds\":%d,\"maxUploadMb\":%d,\"dwgBridgeAvailable\":%b," +
+                            "\"jvmMemoryMb\":{\"free\":%d,\"total\":%d},\"tools\":[\"dxf-to-pdf\",\"dwg-to-pdf\",\"merge-pdf\",\"compress-pdf\"]}",
+                    uptimeSec, (MAX_UPLOAD_BYTES / (1024 * 1024)), dwgBridge, freeMem, totalMem);
 
             byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
@@ -250,7 +271,8 @@ public class DxfServer {
                 try {
                     upload.dxfContent = DwgConverterBridge.convertDwgToDxf(upload.binaryData);
                 } catch (DwgConverterBridge.DwgBridgeException e) {
-                    logOp("CONVERT_DWG", reqId, 422, System.currentTimeMillis() - startTime, upload.binaryData.length, 0, "DwgBridgeFailed");
+                    logOp("CONVERT_DWG", reqId, 422, System.currentTimeMillis() - startTime, upload.binaryData.length,
+                            0, "DwgBridgeFailed");
                     sendError(exchange, 422, "DWG_CONVERSION_UNAVAILABLE", e.getMessage());
                     return;
                 }
@@ -263,8 +285,10 @@ public class DxfServer {
             }
 
             if (!isValidDxfContent(upload.dxfContent)) {
-                logOp("CONVERT", reqId, 400, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0, "InvalidDxfHeader");
-                sendError(exchange, 400, "INVALID_DXF", "The provided file is not a valid DXF drawing. Expected standard DXF section headers.");
+                logOp("CONVERT", reqId, 400, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0,
+                        "InvalidDxfHeader");
+                sendError(exchange, 400, "INVALID_DXF",
+                        "The provided file is not a valid DXF drawing. Expected standard DXF section headers.");
                 return;
             }
 
@@ -272,8 +296,10 @@ public class DxfServer {
             try {
                 acquired = CONVERSION_SEMAPHORE.tryAcquire(5, TimeUnit.SECONDS);
                 if (!acquired) {
-                    logOp("CONVERT", reqId, 429, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0, "ConcurrencyLimitReached");
-                    sendError(exchange, 429, "RATE_LIMITED", "Server is busy processing maximum concurrent drawings. Please retry in a few moments.");
+                    logOp("CONVERT", reqId, 429, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0,
+                            "ConcurrencyLimitReached");
+                    sendError(exchange, 429, "RATE_LIMITED",
+                            "Server is busy processing maximum concurrent drawings. Please retry in a few moments.");
                     return;
                 }
 
@@ -293,11 +319,13 @@ public class DxfServer {
                     if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
                         try {
                             previewBytes = renderPreviewImage(doc, Math.min(upload.dpi, 300));
-                        } catch (Exception ignored) {}
+                        } catch (Exception ignored) {
+                        }
                     }
                 }
 
-                String baseName = upload.filename != null ? upload.filename.replaceAll("(?i)\\.(dxf|dwg)$", "") : "drawing";
+                String baseName = upload.filename != null ? upload.filename.replaceAll("(?i)\\.(dxf|dwg)$", "")
+                        : "drawing";
                 baseName = baseName.replaceAll("[^a-zA-Z0-9._-]", "_");
 
                 if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
@@ -306,8 +334,7 @@ public class DxfServer {
 
                     String json = String.format(
                             "{\"success\":true,\"filename\":\"%s.pdf\",\"fileSizeBytes\":%d,\"pdfBase64\":\"%s\",\"previewBase64\":\"%s\"}",
-                            escapeJson(baseName), pdfBytes.length, pdfB64, previewB64
-                    );
+                            escapeJson(baseName), pdfBytes.length, pdfB64, previewB64);
 
                     byte[] responseBytes = json.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
@@ -315,7 +342,8 @@ public class DxfServer {
                     try (OutputStream os = exchange.getResponseBody()) {
                         os.write(responseBytes);
                     }
-                    logOp("CONVERT", reqId, 200, System.currentTimeMillis() - startTime, upload.dxfContent.length(), pdfBytes.length, "JSON");
+                    logOp("CONVERT", reqId, 200, System.currentTimeMillis() - startTime, upload.dxfContent.length(),
+                            pdfBytes.length, "JSON");
                 } else {
                     // Return raw PDF binary stream
                     Headers respHeaders = exchange.getResponseHeaders();
@@ -326,12 +354,160 @@ public class DxfServer {
                     try (OutputStream os = exchange.getResponseBody()) {
                         os.write(pdfBytes);
                     }
-                    logOp("CONVERT", reqId, 200, System.currentTimeMillis() - startTime, upload.dxfContent.length(), pdfBytes.length, "RAW_PDF");
+                    logOp("CONVERT", reqId, 200, System.currentTimeMillis() - startTime, upload.dxfContent.length(),
+                            pdfBytes.length, "RAW_PDF");
                 }
 
             } catch (Exception e) {
-                logOp("CONVERT", reqId, 500, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0, "Error=" + e.getClass().getSimpleName());
-                sendError(exchange, 500, "CONVERSION_FAILED", "Failed to compile CAD drawing into vector PDF: " + e.getMessage());
+                logOp("CONVERT", reqId, 500, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0,
+                        "Error=" + e.getClass().getSimpleName());
+                sendError(exchange, 500, "CONVERSION_FAILED",
+                        "Failed to compile CAD drawing into vector PDF: " + e.getMessage());
+            } finally {
+                if (acquired) {
+                    CONVERSION_SEMAPHORE.release();
+                }
+            }
+        }
+    }
+
+    private static class FormatConvertHandler implements HttpHandler {
+        private final String targetFormat; // svg, png, jpg, dxf
+        private final boolean requireDwg;
+
+        FormatConvertHandler(String targetFormat, boolean requireDwg) {
+            this.targetFormat = targetFormat;
+            this.requireDwg = requireDwg;
+        }
+
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Method Not Allowed. Use POST.");
+                return;
+            }
+
+            String reqId = UUID.randomUUID().toString().substring(0, 8);
+            long startTime = System.currentTimeMillis();
+            ParsedUpload upload;
+            try {
+                upload = parseRequest(exchange);
+            } catch (PayloadTooLargeException e) {
+                sendError(exchange, 413, "PAYLOAD_TOO_LARGE", e.getMessage());
+                return;
+            } catch (Exception e) {
+                sendError(exchange, 400, "BAD_REQUEST", "Unable to parse request body.");
+                return;
+            }
+
+            boolean isDwg = (upload.filename != null && upload.filename.toLowerCase().endsWith(".dwg"))
+                    || DwgConverterBridge.isDwgBinary(upload.binaryData);
+
+            if (requireDwg && !isDwg) {
+                sendError(exchange, 400, "INVALID_DWG", "Expected an AutoCAD .dwg binary file.");
+                return;
+            }
+
+            if (isDwg) {
+                if (upload.binaryData == null || upload.binaryData.length == 0) {
+                    sendError(exchange, 400, "EMPTY_INPUT", "Missing DWG binary content.");
+                    return;
+                }
+                try {
+                    upload.dxfContent = "dxf".equals(targetFormat)
+                            ? DwgConverterBridge.convertDwgToDxf(upload.binaryData, upload.dxfVersion)
+                            : DwgConverterBridge.convertDwgToDxf(upload.binaryData);
+                } catch (DwgConverterBridge.DwgBridgeException e) {
+                    sendError(exchange, 422, "DWG_CONVERSION_UNAVAILABLE", e.getMessage());
+                    return;
+                }
+            }
+
+            if (upload.dxfContent == null || upload.dxfContent.trim().isEmpty()) {
+                sendError(exchange, 400, "EMPTY_INPUT", "Missing DXF or DWG file content.");
+                return;
+            }
+            if (upload.dxfContent.startsWith("AutoCAD Binary DXF")) {
+                sendError(exchange, 400, "BINARY_DXF_UNSUPPORTED", "Binary DXF files are not supported by the ASCII DXF parser. Please save as ASCII DXF or upload DWG.");
+                return;
+            }
+            if (!isValidDxfContent(upload.dxfContent)) {
+                sendError(exchange, 400, "INVALID_DXF", "The provided file is not a valid DXF drawing.");
+                return;
+            }
+
+            boolean acquired = false;
+            try {
+                acquired = CONVERSION_SEMAPHORE.tryAcquire(5, TimeUnit.SECONDS);
+                if (!acquired) {
+                    sendError(exchange, 429, "RATE_LIMITED", "Server is busy processing maximum concurrent drawings.");
+                    return;
+                }
+
+                CadConversionOptions opts = new CadConversionOptions()
+                        .setHatchEngine(resolveHatchEngine(upload))
+                        .setIncludeLayers(CadConversionOptions.parseLayerCsv(upload.includeLayers))
+                        .setExcludeLayers(CadConversionOptions.parseLayerCsv(upload.excludeLayers))
+                        .setMonochrome(upload.monochrome)
+                        .setDpi(upload.dpiExplicit ? upload.dpi : 300)
+                        .setBackground(CadConversionOptions.BackgroundMode.parse(upload.background,
+                                CadConversionOptions.BackgroundMode.WHITE))
+                        .setDxfVersion(upload.dxfVersion);
+
+                byte[] outBytes;
+                String mime;
+                if ("svg".equals(targetFormat)) {
+                    outBytes = DxfToPdfConverter.convertToSvg(upload.dxfContent, opts).getBytes(StandardCharsets.UTF_8);
+                    mime = "image/svg+xml; charset=UTF-8";
+                } else if ("png".equals(targetFormat)) {
+                    outBytes = DxfToPdfConverter.convertToPng(upload.dxfContent, opts);
+                    mime = "image/png";
+                } else if ("jpg".equals(targetFormat)) {
+                    outBytes = DxfToPdfConverter.convertToJpg(upload.dxfContent, opts);
+                    mime = "image/jpeg";
+                } else {
+                    outBytes = upload.dxfContent.getBytes(StandardCharsets.UTF_8);
+                    mime = "application/dxf; charset=UTF-8";
+                }
+
+                String baseName = upload.filename != null ? upload.filename.replaceAll("(?i)\\.(dxf|dwg)$", "")
+                        : "drawing";
+                baseName = baseName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                String outFilename = baseName + "." + targetFormat;
+
+                if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
+                    String b64 = Base64.getEncoder().encodeToString(outBytes);
+                    String previewB64 = ("png".equals(targetFormat) || "jpg".equals(targetFormat)) ? b64 : "";
+                    String json = String.format(
+                            "{\"success\":true,\"filename\":\"%s\",\"fileSizeBytes\":%d,\"dataBase64\":\"%s\",\"previewBase64\":\"%s\"}",
+                            escapeJson(outFilename), outBytes.length, b64, previewB64);
+                    byte[] resp = json.getBytes(StandardCharsets.UTF_8);
+                    exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+                    exchange.sendResponseHeaders(200, resp.length);
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(resp);
+                    }
+                } else {
+                    Headers respHeaders = exchange.getResponseHeaders();
+                    respHeaders.set("Content-Type", mime);
+                    respHeaders.set("Content-Disposition", "attachment; filename=\"" + outFilename + "\"");
+                    respHeaders.set("Content-Length", String.valueOf(outBytes.length));
+                    exchange.sendResponseHeaders(200, outBytes.length);
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(outBytes);
+                    }
+                }
+                logOp("CONVERT_" + targetFormat.toUpperCase(), reqId, 200, System.currentTimeMillis() - startTime,
+                        upload.dxfContent.length(), outBytes.length, targetFormat);
+            } catch (Exception e) {
+                logOp("CONVERT_" + targetFormat.toUpperCase(), reqId, 500, System.currentTimeMillis() - startTime, 0, 0,
+                        e.getMessage());
+                sendError(exchange, 500, "CONVERSION_FAILED", "Failed to convert CAD drawing: " + e.getMessage());
             } finally {
                 if (acquired) {
                     CONVERSION_SEMAPHORE.release();
@@ -390,7 +566,8 @@ public class DxfServer {
             }
 
             if (!isValidDxfContent(upload.dxfContent)) {
-                logOp("PREVIEW", reqId, 400, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0, "InvalidDxfHeader");
+                logOp("PREVIEW", reqId, 400, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0,
+                        "InvalidDxfHeader");
                 sendError(exchange, 400, "INVALID_DXF", "The provided file is not a valid DXF drawing.");
                 return;
             }
@@ -399,8 +576,10 @@ public class DxfServer {
             try {
                 acquired = CONVERSION_SEMAPHORE.tryAcquire(5, TimeUnit.SECONDS);
                 if (!acquired) {
-                    logOp("PREVIEW", reqId, 429, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0, "ConcurrencyLimitReached");
-                    sendError(exchange, 429, "RATE_LIMITED", "Server is busy processing maximum concurrent drawings. Please retry in a few moments.");
+                    logOp("PREVIEW", reqId, 429, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0,
+                            "ConcurrencyLimitReached");
+                    sendError(exchange, 429, "RATE_LIMITED",
+                            "Server is busy processing maximum concurrent drawings. Please retry in a few moments.");
                     return;
                 }
 
@@ -418,10 +597,12 @@ public class DxfServer {
                 try (OutputStream os = exchange.getResponseBody()) {
                     os.write(pngBytes);
                 }
-                logOp("PREVIEW", reqId, 200, System.currentTimeMillis() - startTime, upload.dxfContent.length(), pngBytes.length, "OK");
+                logOp("PREVIEW", reqId, 200, System.currentTimeMillis() - startTime, upload.dxfContent.length(),
+                        pngBytes.length, "OK");
 
             } catch (Exception e) {
-                logOp("PREVIEW", reqId, 500, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0, "Error=" + e.getClass().getSimpleName());
+                logOp("PREVIEW", reqId, 500, System.currentTimeMillis() - startTime, upload.dxfContent.length(), 0,
+                        "Error=" + e.getClass().getSimpleName());
                 sendError(exchange, 500, "PREVIEW_FAILED", "Preview generation failed: " + e.getMessage());
             } finally {
                 if (acquired) {
@@ -433,7 +614,8 @@ public class DxfServer {
 
     /**
      * Handler for PDF Merging (POST /api/pdf/merge).
-     * Accepts 2 or more PDF documents in multipart/form-data, merges them in volatile memory,
+     * Accepts 2 or more PDF documents in multipart/form-data, merges them in
+     * volatile memory,
      * and streams back the unified PDF.
      */
     private static class PdfMergeHandler implements HttpHandler {
@@ -472,7 +654,8 @@ public class DxfServer {
             }
 
             if (pdfList.size() < 2) {
-                sendError(exchange, 400, "INSUFFICIENT_FILES", "Merging requires at least 2 PDF documents. Received " + pdfList.size() + ".");
+                sendError(exchange, 400, "INSUFFICIENT_FILES",
+                        "Merging requires at least 2 PDF documents. Received " + pdfList.size() + ".");
                 return;
             }
 
@@ -480,19 +663,22 @@ public class DxfServer {
                 PdfMergeService.MergeResult result = PdfMergeService.merge(pdfList);
                 byte[] mergedBytes = result.getPdfBytes();
                 String outFilename = upload.filename != null && upload.filename.toLowerCase().endsWith(".pdf")
-                        ? upload.filename : "merged_documents.pdf";
+                        ? upload.filename
+                        : "merged_documents.pdf";
 
                 if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
                     String b64 = Base64.getEncoder().encodeToString(mergedBytes);
                     String json = String.format(
                             "{\"success\":true,\"filename\":\"%s\",\"totalPages\":%d,\"sourceFilesCount\":%d,\"fileSizeBytes\":%d,\"pdfBase64\":\"%s\"}",
-                            escapeJson(outFilename), result.getTotalPages(), result.getSourceFilesCount(), mergedBytes.length, b64
-                    );
+                            escapeJson(outFilename), result.getTotalPages(), result.getSourceFilesCount(),
+                            mergedBytes.length, b64);
 
                     byte[] resp = json.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                     exchange.sendResponseHeaders(200, resp.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(resp); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(resp);
+                    }
                 } else {
                     Headers headers = exchange.getResponseHeaders();
                     headers.set("Content-Type", "application/pdf");
@@ -501,12 +687,16 @@ public class DxfServer {
                     headers.set("X-Total-Pages", String.valueOf(result.getTotalPages()));
                     headers.set("X-Source-Files", String.valueOf(result.getSourceFilesCount()));
                     exchange.sendResponseHeaders(200, mergedBytes.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(mergedBytes); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(mergedBytes);
+                    }
                 }
 
-                logOp("MERGE_PDF", reqId, 200, System.currentTimeMillis() - startTime, 0, mergedBytes.length, "Files=" + pdfList.size());
+                logOp("MERGE_PDF", reqId, 200, System.currentTimeMillis() - startTime, 0, mergedBytes.length,
+                        "Files=" + pdfList.size());
             } catch (IllegalArgumentException | IOException e) {
-                logOp("MERGE_PDF", reqId, 400, System.currentTimeMillis() - startTime, 0, 0, "InvalidInput=" + e.getMessage());
+                logOp("MERGE_PDF", reqId, 400, System.currentTimeMillis() - startTime, 0, 0,
+                        "InvalidInput=" + e.getMessage());
                 sendError(exchange, 400, "INVALID_PDF", e.getMessage());
             } catch (Exception e) {
                 logOp("MERGE_PDF", reqId, 500, System.currentTimeMillis() - startTime, 0, 0, "Error=" + e.getMessage());
@@ -517,8 +707,10 @@ public class DxfServer {
 
     /**
      * Handler for PDF Compression (POST /api/pdf/compress).
-     * Accepts a PDF document and a compression level query parameter (low, medium, high),
-     * applies in-memory raster downsampling and Flate recompression, and streams back the result.
+     * Accepts a PDF document and a compression level query parameter (low, medium,
+     * high),
+     * applies in-memory raster downsampling and Flate recompression, and streams
+     * back the result.
      */
     private static class PdfCompressHandler implements HttpHandler {
         @Override
@@ -561,26 +753,31 @@ public class DxfServer {
                 return;
             }
 
-            PdfCompressService.CompressionLevel level = PdfCompressService.CompressionLevel.fromString(upload.compressLevel);
+            PdfCompressService.CompressionLevel level = PdfCompressService.CompressionLevel
+                    .fromString(upload.compressLevel);
 
             try {
                 PdfCompressService.CompressResult result = PdfCompressService.compress(pdfBytes, level);
                 byte[] outBytes = result.getPdfBytes();
-                String outName = upload.filename != null ? upload.filename.replaceAll("(?i)\\.pdf$", "") + "_compressed.pdf" : "compressed.pdf";
+                String outName = upload.filename != null
+                        ? upload.filename.replaceAll("(?i)\\.pdf$", "") + "_compressed.pdf"
+                        : "compressed.pdf";
 
                 if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
                     String b64 = Base64.getEncoder().encodeToString(outBytes);
                     String json = String.format(Locale.US,
                             "{\"success\":true,\"filename\":\"%s\",\"originalSize\":%d,\"compressedSize\":%d," +
-                            "\"savingsPercentage\":%.1f,\"totalPages\":%d,\"optimizedImages\":%d,\"pdfBase64\":\"%s\"}",
+                                    "\"savingsPercentage\":%.1f,\"totalPages\":%d,\"optimizedImages\":%d,\"pdfBase64\":\"%s\"}",
                             escapeJson(outName), result.getOriginalSize(), result.getCompressedSize(),
-                            result.getSavingsPercentage(), result.getTotalPages(), result.getOptimizedImagesCount(), b64
-                    );
+                            result.getSavingsPercentage(), result.getTotalPages(), result.getOptimizedImagesCount(),
+                            b64);
 
                     byte[] resp = json.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                     exchange.sendResponseHeaders(200, resp.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(resp); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(resp);
+                    }
                 } else {
                     Headers headers = exchange.getResponseHeaders();
                     headers.set("Content-Type", "application/pdf");
@@ -590,15 +787,21 @@ public class DxfServer {
                     headers.set("X-Compressed-Size", String.valueOf(result.getCompressedSize()));
                     headers.set("X-Savings-Percent", String.format(Locale.US, "%.1f", result.getSavingsPercentage()));
                     exchange.sendResponseHeaders(200, outBytes.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(outBytes); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(outBytes);
+                    }
                 }
 
-                logOp("COMPRESS_PDF", reqId, 200, System.currentTimeMillis() - startTime, result.getOriginalSize(), result.getCompressedSize(), "Saved=" + String.format(Locale.US, "%.1f%%", result.getSavingsPercentage()));
+                logOp("COMPRESS_PDF", reqId, 200, System.currentTimeMillis() - startTime, result.getOriginalSize(),
+                        result.getCompressedSize(),
+                        "Saved=" + String.format(Locale.US, "%.1f%%", result.getSavingsPercentage()));
             } catch (IllegalArgumentException | IOException e) {
-                logOp("COMPRESS_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "InvalidInput=" + e.getMessage());
+                logOp("COMPRESS_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "InvalidInput=" + e.getMessage());
                 sendError(exchange, 400, "INVALID_PDF", e.getMessage());
             } catch (Exception e) {
-                logOp("COMPRESS_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Error=" + e.getMessage());
+                logOp("COMPRESS_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Error=" + e.getMessage());
                 sendError(exchange, 500, "COMPRESSION_FAILED", "Failed to compress PDF: " + e.getMessage());
             }
         }
@@ -617,7 +820,8 @@ public class DxfServer {
 
     /**
      * Handler for PDF Page Splitting / Extraction (POST /api/pdf/split).
-     * Splits into individual sheets packaged as ZIP, or extracts ranges into a unified PDF.
+     * Splits into individual sheets packaged as ZIP, or extracts ranges into a
+     * unified PDF.
      */
     private static class PdfSplitHandler implements HttpHandler {
         @Override
@@ -651,11 +855,14 @@ public class DxfServer {
                 return;
             }
 
-            PdfSplitService.SplitMode mode = ("pdf".equalsIgnoreCase(upload.splitMode) || "extract".equalsIgnoreCase(upload.splitMode))
-                    ? PdfSplitService.SplitMode.EXTRACT_PDF : PdfSplitService.SplitMode.SPLIT_ZIP;
+            PdfSplitService.SplitMode mode = ("pdf".equalsIgnoreCase(upload.splitMode)
+                    || "extract".equalsIgnoreCase(upload.splitMode))
+                            ? PdfSplitService.SplitMode.EXTRACT_PDF
+                            : PdfSplitService.SplitMode.SPLIT_ZIP;
 
             try {
-                PdfSplitService.SplitResult result = PdfSplitService.process(pdfBytes, upload.pages, mode, upload.filename);
+                PdfSplitService.SplitResult result = PdfSplitService.process(pdfBytes, upload.pages, mode,
+                        upload.filename);
                 byte[] outBytes = result.getOutputBytes();
 
                 if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
@@ -667,23 +874,31 @@ public class DxfServer {
                     byte[] resp = json.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                     exchange.sendResponseHeaders(200, resp.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(resp); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(resp);
+                    }
                 } else {
                     Headers headers = exchange.getResponseHeaders();
                     headers.set("Content-Type", result.getMimeType());
-                    headers.set("Content-Disposition", "attachment; filename=\"" + escapeJson(result.getOutputFilename()) + "\"");
+                    headers.set("Content-Disposition",
+                            "attachment; filename=\"" + escapeJson(result.getOutputFilename()) + "\"");
                     headers.set("Content-Length", String.valueOf(outBytes.length));
                     headers.set("X-Extracted-Pages", String.valueOf(result.getExtractedPageCount()));
                     headers.set("X-Total-Pages", String.valueOf(result.getSourceTotalPages()));
                     exchange.sendResponseHeaders(200, outBytes.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(outBytes); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(outBytes);
+                    }
                 }
-                logOp("SPLIT_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length, outBytes.length, "Mode=" + mode + ", Pages=" + result.getExtractedPageCount());
+                logOp("SPLIT_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length, outBytes.length,
+                        "Mode=" + mode + ", Pages=" + result.getExtractedPageCount());
             } catch (IllegalArgumentException | IOException e) {
-                logOp("SPLIT_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Invalid=" + e.getMessage());
+                logOp("SPLIT_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Invalid=" + e.getMessage());
                 sendError(exchange, 400, "INVALID_PDF", e.getMessage());
             } catch (Exception e) {
-                logOp("SPLIT_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Error=" + e.getMessage());
+                logOp("SPLIT_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Error=" + e.getMessage());
                 sendError(exchange, 500, "SPLIT_FAILED", "Failed to split PDF: " + e.getMessage());
             }
         }
@@ -727,46 +942,58 @@ public class DxfServer {
 
             PdfResizeService.PaperSize targetSize = PdfResizeService.PaperSize.fromString(upload.targetSize);
             PdfResizeService.ScaleMode scaleMode = PdfResizeService.ScaleMode.FIT;
-            if ("fill".equalsIgnoreCase(upload.scaleMode)) scaleMode = PdfResizeService.ScaleMode.FILL;
-            else if ("keep_scale".equalsIgnoreCase(upload.scaleMode) || "1:1".equalsIgnoreCase(upload.scaleMode)) scaleMode = PdfResizeService.ScaleMode.KEEP_SCALE;
+            if ("fill".equalsIgnoreCase(upload.scaleMode))
+                scaleMode = PdfResizeService.ScaleMode.FILL;
+            else if ("keep_scale".equalsIgnoreCase(upload.scaleMode) || "1:1".equalsIgnoreCase(upload.scaleMode))
+                scaleMode = PdfResizeService.ScaleMode.KEEP_SCALE;
 
             PdfResizeService.Orientation orientation = PdfResizeService.Orientation.AUTO;
-            if ("portrait".equalsIgnoreCase(upload.orientation)) orientation = PdfResizeService.Orientation.PORTRAIT;
-            else if ("landscape".equalsIgnoreCase(upload.orientation)) orientation = PdfResizeService.Orientation.LANDSCAPE;
+            if ("portrait".equalsIgnoreCase(upload.orientation))
+                orientation = PdfResizeService.Orientation.PORTRAIT;
+            else if ("landscape".equalsIgnoreCase(upload.orientation))
+                orientation = PdfResizeService.Orientation.LANDSCAPE;
 
             try {
                 PdfResizeService.ResizeResult result = PdfResizeService.resize(
                         pdfBytes, targetSize, upload.customWidth, upload.customHeight,
-                        scaleMode, orientation, upload.pages, upload.filename
-                );
+                        scaleMode, orientation, upload.pages, upload.filename);
                 byte[] outBytes = result.getPdfBytes();
 
                 if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
                     String b64 = Base64.getEncoder().encodeToString(outBytes);
                     String json = String.format(Locale.US,
                             "{\"success\":true,\"filename\":\"%s\",\"totalPages\":%d,\"targetWidthPt\":%.1f,\"targetHeightPt\":%.1f,\"fileSizeBytes\":%d,\"pdfBase64\":\"%s\"}",
-                            escapeJson(result.getFilename()), result.getTotalPages(), result.getTargetWidthPt(), result.getTargetHeightPt(), outBytes.length, b64);
+                            escapeJson(result.getFilename()), result.getTotalPages(), result.getTargetWidthPt(),
+                            result.getTargetHeightPt(), outBytes.length, b64);
                     byte[] resp = json.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                     exchange.sendResponseHeaders(200, resp.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(resp); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(resp);
+                    }
                 } else {
                     Headers headers = exchange.getResponseHeaders();
                     headers.set("Content-Type", "application/pdf");
-                    headers.set("Content-Disposition", "attachment; filename=\"" + escapeJson(result.getFilename()) + "\"");
+                    headers.set("Content-Disposition",
+                            "attachment; filename=\"" + escapeJson(result.getFilename()) + "\"");
                     headers.set("Content-Length", String.valueOf(outBytes.length));
                     headers.set("X-Total-Pages", String.valueOf(result.getTotalPages()));
                     headers.set("X-Target-Width-Pt", String.format(Locale.US, "%.1f", result.getTargetWidthPt()));
                     headers.set("X-Target-Height-Pt", String.format(Locale.US, "%.1f", result.getTargetHeightPt()));
                     exchange.sendResponseHeaders(200, outBytes.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(outBytes); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(outBytes);
+                    }
                 }
-                logOp("RESIZE_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length, outBytes.length, "Target=" + targetSize);
+                logOp("RESIZE_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length,
+                        outBytes.length, "Target=" + targetSize);
             } catch (IllegalArgumentException | IOException e) {
-                logOp("RESIZE_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Invalid=" + e.getMessage());
+                logOp("RESIZE_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Invalid=" + e.getMessage());
                 sendError(exchange, 400, "INVALID_PDF", e.getMessage());
             } catch (Exception e) {
-                logOp("RESIZE_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Error=" + e.getMessage());
+                logOp("RESIZE_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Error=" + e.getMessage());
                 sendError(exchange, 500, "RESIZE_FAILED", "Failed to resize PDF: " + e.getMessage());
             }
         }
@@ -809,35 +1036,45 @@ public class DxfServer {
             }
 
             try {
-                PdfRotateService.RotateResult result = PdfRotateService.rotate(pdfBytes, upload.angle, upload.pages, upload.filename);
+                PdfRotateService.RotateResult result = PdfRotateService.rotate(pdfBytes, upload.angle, upload.pages,
+                        upload.filename);
                 byte[] outBytes = result.getPdfBytes();
 
                 if (upload.returnJson || "json".equalsIgnoreCase(upload.format)) {
                     String b64 = Base64.getEncoder().encodeToString(outBytes);
                     String json = String.format(Locale.US,
                             "{\"success\":true,\"filename\":\"%s\",\"totalPages\":%d,\"rotatedPagesCount\":%d,\"angle\":%d,\"fileSizeBytes\":%d,\"pdfBase64\":\"%s\"}",
-                            escapeJson(result.getFilename()), result.getTotalPages(), result.getRotatedPagesCount(), result.getAngle(), outBytes.length, b64);
+                            escapeJson(result.getFilename()), result.getTotalPages(), result.getRotatedPagesCount(),
+                            result.getAngle(), outBytes.length, b64);
                     byte[] resp = json.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                     exchange.sendResponseHeaders(200, resp.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(resp); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(resp);
+                    }
                 } else {
                     Headers headers = exchange.getResponseHeaders();
                     headers.set("Content-Type", "application/pdf");
-                    headers.set("Content-Disposition", "attachment; filename=\"" + escapeJson(result.getFilename()) + "\"");
+                    headers.set("Content-Disposition",
+                            "attachment; filename=\"" + escapeJson(result.getFilename()) + "\"");
                     headers.set("Content-Length", String.valueOf(outBytes.length));
                     headers.set("X-Total-Pages", String.valueOf(result.getTotalPages()));
                     headers.set("X-Rotated-Pages", String.valueOf(result.getRotatedPagesCount()));
                     headers.set("X-Rotation-Angle", String.valueOf(result.getAngle()));
                     exchange.sendResponseHeaders(200, outBytes.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(outBytes); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(outBytes);
+                    }
                 }
-                logOp("ROTATE_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length, outBytes.length, "Angle=" + result.getAngle());
+                logOp("ROTATE_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length,
+                        outBytes.length, "Angle=" + result.getAngle());
             } catch (IllegalArgumentException | IOException e) {
-                logOp("ROTATE_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Invalid=" + e.getMessage());
+                logOp("ROTATE_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Invalid=" + e.getMessage());
                 sendError(exchange, 400, "INVALID_PDF", e.getMessage());
             } catch (Exception e) {
-                logOp("ROTATE_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Error=" + e.getMessage());
+                logOp("ROTATE_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Error=" + e.getMessage());
                 sendError(exchange, 500, "ROTATE_FAILED", "Failed to rotate PDF: " + e.getMessage());
             }
         }
@@ -845,7 +1082,8 @@ public class DxfServer {
 
     /**
      * Handler for PDF Text Stamping & Watermarking (POST /api/pdf/stamp).
-     * Imprints vector text stamps ("FOR APPROVAL", dates, sheet numbers) in volatile memory.
+     * Imprints vector text stamps ("FOR APPROVAL", dates, sheet numbers) in
+     * volatile memory.
      */
     private static class PdfStampHandler implements HttpHandler {
         @Override
@@ -896,28 +1134,37 @@ public class DxfServer {
                     String b64 = Base64.getEncoder().encodeToString(outBytes);
                     String json = String.format(Locale.US,
                             "{\"success\":true,\"filename\":\"%s\",\"totalPages\":%d,\"stampedPages\":%d,\"stampText\":\"%s\",\"fileSizeBytes\":%d,\"pdfBase64\":\"%s\"}",
-                            escapeJson(result.getFilename()), result.getTotalPages(), result.getStampedPagesCount(), escapeJson(result.getAppliedStampText()), outBytes.length, b64);
+                            escapeJson(result.getFilename()), result.getTotalPages(), result.getStampedPagesCount(),
+                            escapeJson(result.getAppliedStampText()), outBytes.length, b64);
                     byte[] resp = json.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                     exchange.sendResponseHeaders(200, resp.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(resp); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(resp);
+                    }
                 } else {
                     Headers headers = exchange.getResponseHeaders();
                     headers.set("Content-Type", "application/pdf");
-                    headers.set("Content-Disposition", "attachment; filename=\"" + escapeJson(result.getFilename()) + "\"");
+                    headers.set("Content-Disposition",
+                            "attachment; filename=\"" + escapeJson(result.getFilename()) + "\"");
                     headers.set("Content-Length", String.valueOf(outBytes.length));
                     headers.set("X-Total-Pages", String.valueOf(result.getTotalPages()));
                     headers.set("X-Stamped-Pages", String.valueOf(result.getStampedPagesCount()));
                     headers.set("X-Stamp-Text", escapeJson(result.getAppliedStampText()));
                     exchange.sendResponseHeaders(200, outBytes.length);
-                    try (OutputStream os = exchange.getResponseBody()) { os.write(outBytes); }
+                    try (OutputStream os = exchange.getResponseBody()) {
+                        os.write(outBytes);
+                    }
                 }
-                logOp("STAMP_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length, outBytes.length, "Stamp=" + result.getAppliedStampText());
+                logOp("STAMP_PDF", reqId, 200, System.currentTimeMillis() - startTime, pdfBytes.length, outBytes.length,
+                        "Stamp=" + result.getAppliedStampText());
             } catch (IllegalArgumentException | IOException e) {
-                logOp("STAMP_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Invalid=" + e.getMessage());
+                logOp("STAMP_PDF", reqId, 400, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Invalid=" + e.getMessage());
                 sendError(exchange, 400, "INVALID_PDF", e.getMessage());
             } catch (Exception e) {
-                logOp("STAMP_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0, "Error=" + e.getMessage());
+                logOp("STAMP_PDF", reqId, 500, System.currentTimeMillis() - startTime, pdfBytes.length, 0,
+                        "Error=" + e.getMessage());
                 sendError(exchange, 500, "STAMP_FAILED", "Failed to apply stamp to PDF: " + e.getMessage());
             }
         }
@@ -938,7 +1185,8 @@ public class DxfServer {
                 bytes = Files.readAllBytes(samplePath);
             } else {
                 try (InputStream is = DxfServer.class.getResourceAsStream("/static/sample.dxf")) {
-                    if (is != null) bytes = readAllBytesBounded(is, 1024 * 1024);
+                    if (is != null)
+                        bytes = readAllBytesBounded(is, 1024 * 1024);
                 }
             }
             if (bytes == null) {
@@ -1035,7 +1283,8 @@ public class DxfServer {
             engine.setEnabled(true);
             engine.setForceSolidAll(true);
             return engine;
-        } else if ("default".equalsIgnoreCase(upload.hatchMode) || "enabled".equalsIgnoreCase(upload.hatchMode) || "true".equalsIgnoreCase(upload.hatchMode)) {
+        } else if ("default".equalsIgnoreCase(upload.hatchMode) || "enabled".equalsIgnoreCase(upload.hatchMode)
+                || "true".equalsIgnoreCase(upload.hatchMode)) {
             DynamicHatchRuleEngine engine;
             if (upload.targetLayers != null && !upload.targetLayers.isEmpty()) {
                 engine = new DynamicHatchRuleEngine(upload.targetLayers);
@@ -1093,6 +1342,14 @@ public class DxfServer {
         float stampFontSize = 36f;
         String stampColor = "#DC2626";
         boolean stampBorder = true;
+
+        // Shared SVG / Raster / DWG->DXF options
+        String includeLayers = "";
+        String excludeLayers = "";
+        boolean monochrome = false;
+        String background = "white";
+        String dxfVersion = "2013";
+        boolean dpiExplicit = false;
     }
 
     private static ParsedUpload parseRequest(HttpExchange exchange) throws IOException {
@@ -1108,17 +1365,24 @@ public class DxfServer {
 
         // Headers for drawing set tools
         String xPages = headers.getFirst("X-Pages");
-        if (xPages != null && !xPages.trim().isEmpty()) parsed.pages = xPages.trim();
+        if (xPages != null && !xPages.trim().isEmpty())
+            parsed.pages = xPages.trim();
         String xSplitMode = headers.getFirst("X-Split-Mode");
-        if (xSplitMode != null && !xSplitMode.trim().isEmpty()) parsed.splitMode = xSplitMode.trim();
+        if (xSplitMode != null && !xSplitMode.trim().isEmpty())
+            parsed.splitMode = xSplitMode.trim();
         String xTargetSize = headers.getFirst("X-Target-Size");
-        if (xTargetSize != null && !xTargetSize.trim().isEmpty()) parsed.targetSize = xTargetSize.trim();
+        if (xTargetSize != null && !xTargetSize.trim().isEmpty())
+            parsed.targetSize = xTargetSize.trim();
         String xAngle = headers.getFirst("X-Rotation-Angle");
         if (xAngle != null && !xAngle.trim().isEmpty()) {
-            try { parsed.angle = Integer.parseInt(xAngle.trim()); } catch (Exception ignored) {}
+            try {
+                parsed.angle = Integer.parseInt(xAngle.trim());
+            } catch (Exception ignored) {
+            }
         }
         String xStampText = headers.getFirst("X-Stamp-Text");
-        if (xStampText != null && !xStampText.trim().isEmpty()) parsed.stampText = xStampText.trim();
+        if (xStampText != null && !xStampText.trim().isEmpty())
+            parsed.stampText = xStampText.trim();
 
         if (xHatchMode != null && !xHatchMode.trim().isEmpty()) {
             parsed.hatchMode = xHatchMode.trim();
@@ -1138,7 +1402,8 @@ public class DxfServer {
         }
         if (xLayers != null && !xLayers.trim().isEmpty()) {
             for (String l : xLayers.split(",")) {
-                if (!l.trim().isEmpty()) parsed.targetLayers.add(l.trim());
+                if (!l.trim().isEmpty())
+                    parsed.targetLayers.add(l.trim());
             }
         }
 
@@ -1146,58 +1411,120 @@ public class DxfServer {
         String query = exchange.getRequestURI().getQuery();
         if (query != null) {
             Map<String, String> qMap = parseQuery(query);
-            if (qMap.containsKey("filename")) parsed.filename = qMap.get("filename");
-            if (qMap.containsKey("format") && "json".equalsIgnoreCase(qMap.get("format"))) parsed.returnJson = true;
-            if (qMap.containsKey("level")) parsed.compressLevel = qMap.get("level");
-            if (qMap.containsKey("hatchMode")) parsed.hatchMode = qMap.get("hatchMode");
-            if (qMap.containsKey("hatch")) parsed.hatchMode = qMap.get("hatch");
+            if (qMap.containsKey("filename"))
+                parsed.filename = qMap.get("filename");
+            if (qMap.containsKey("format") && "json".equalsIgnoreCase(qMap.get("format")))
+                parsed.returnJson = true;
+            if (qMap.containsKey("level"))
+                parsed.compressLevel = qMap.get("level");
+            if (qMap.containsKey("hatchMode"))
+                parsed.hatchMode = qMap.get("hatchMode");
+            if (qMap.containsKey("hatch"))
+                parsed.hatchMode = qMap.get("hatch");
             if (qMap.containsKey("dpi")) {
-                try { parsed.dpi = Integer.parseInt(qMap.get("dpi")); } catch (Exception ignored) {}
+                try {
+                    parsed.dpi = Integer.parseInt(qMap.get("dpi"));
+                    parsed.dpiExplicit = true;
+                } catch (Exception ignored) {
+                }
+            }
+            if (qMap.containsKey("includeLayers"))
+                parsed.includeLayers = qMap.get("includeLayers");
+            if (qMap.containsKey("excludeLayers"))
+                parsed.excludeLayers = qMap.get("excludeLayers");
+            if (qMap.containsKey("monochrome"))
+                parsed.monochrome = "true".equalsIgnoreCase(qMap.get("monochrome"));
+            if (qMap.containsKey("background"))
+                parsed.background = qMap.get("background");
+            if (qMap.containsKey("dxfVersion") || qMap.containsKey("version")) {
+                parsed.dxfVersion = qMap.containsKey("dxfVersion") ? qMap.get("dxfVersion") : qMap.get("version");
             }
             if (qMap.containsKey("layers")) {
                 for (String l : qMap.get("layers").split(",")) {
-                    if (!l.trim().isEmpty()) parsed.targetLayers.add(l.trim());
+                    if (!l.trim().isEmpty())
+                        parsed.targetLayers.add(l.trim());
                 }
             }
-            if (qMap.containsKey("pages")) parsed.pages = qMap.get("pages");
-            if (qMap.containsKey("range")) parsed.pages = qMap.get("range");
-            if (qMap.containsKey("mode")) parsed.splitMode = qMap.get("mode");
-            if (qMap.containsKey("size")) parsed.targetSize = qMap.get("size");
-            if (qMap.containsKey("scaleMode")) parsed.scaleMode = qMap.get("scaleMode");
-            if (qMap.containsKey("orientation")) parsed.orientation = qMap.get("orientation");
+            if (qMap.containsKey("pages"))
+                parsed.pages = qMap.get("pages");
+            if (qMap.containsKey("range"))
+                parsed.pages = qMap.get("range");
+            if (qMap.containsKey("mode"))
+                parsed.splitMode = qMap.get("mode");
+            if (qMap.containsKey("size"))
+                parsed.targetSize = qMap.get("size");
+            if (qMap.containsKey("scaleMode"))
+                parsed.scaleMode = qMap.get("scaleMode");
+            if (qMap.containsKey("orientation"))
+                parsed.orientation = qMap.get("orientation");
             if (qMap.containsKey("customWidth")) {
-                try { parsed.customWidth = Float.parseFloat(qMap.get("customWidth")); } catch (Exception ignored) {}
+                try {
+                    parsed.customWidth = Float.parseFloat(qMap.get("customWidth"));
+                } catch (Exception ignored) {
+                }
             }
             if (qMap.containsKey("customHeight")) {
-                try { parsed.customHeight = Float.parseFloat(qMap.get("customHeight")); } catch (Exception ignored) {}
+                try {
+                    parsed.customHeight = Float.parseFloat(qMap.get("customHeight"));
+                } catch (Exception ignored) {
+                }
             }
             if (qMap.containsKey("angle")) {
-                try { parsed.angle = Integer.parseInt(qMap.get("angle")); } catch (Exception ignored) {}
+                try {
+                    parsed.angle = Integer.parseInt(qMap.get("angle"));
+                } catch (Exception ignored) {
+                }
             }
             if (qMap.containsKey("stampText") || qMap.containsKey("text")) {
                 parsed.stampText = qMap.containsKey("stampText") ? qMap.get("stampText") : qMap.get("text");
             }
             if (qMap.containsKey("stampPosition") || qMap.containsKey("position")) {
-                parsed.stampPosition = qMap.containsKey("stampPosition") ? qMap.get("stampPosition") : qMap.get("position");
+                parsed.stampPosition = qMap.containsKey("stampPosition") ? qMap.get("stampPosition")
+                        : qMap.get("position");
             }
             if (qMap.containsKey("stampOpacity") || qMap.containsKey("opacity")) {
-                try { parsed.stampOpacity = Float.parseFloat(qMap.containsKey("stampOpacity") ? qMap.get("stampOpacity") : qMap.get("opacity")); } catch (Exception ignored) {}
+                try {
+                    parsed.stampOpacity = Float.parseFloat(
+                            qMap.containsKey("stampOpacity") ? qMap.get("stampOpacity") : qMap.get("opacity"));
+                } catch (Exception ignored) {
+                }
             }
             if (qMap.containsKey("stampFontSize") || qMap.containsKey("fontSize")) {
-                try { parsed.stampFontSize = Float.parseFloat(qMap.containsKey("stampFontSize") ? qMap.get("stampFontSize") : qMap.get("fontSize")); } catch (Exception ignored) {}
+                try {
+                    parsed.stampFontSize = Float.parseFloat(
+                            qMap.containsKey("stampFontSize") ? qMap.get("stampFontSize") : qMap.get("fontSize"));
+                } catch (Exception ignored) {
+                }
             }
             if (qMap.containsKey("stampColor") || qMap.containsKey("color")) {
                 parsed.stampColor = qMap.containsKey("stampColor") ? qMap.get("stampColor") : qMap.get("color");
             }
             if (qMap.containsKey("stampBorder") || qMap.containsKey("border")) {
-                parsed.stampBorder = !"false".equalsIgnoreCase(qMap.containsKey("stampBorder") ? qMap.get("stampBorder") : qMap.get("border"));
+                parsed.stampBorder = !"false".equalsIgnoreCase(
+                        qMap.containsKey("stampBorder") ? qMap.get("stampBorder") : qMap.get("border"));
             }
             if (qMap.containsKey("dpi")) {
-                try { parsed.dpi = Integer.parseInt(qMap.get("dpi")); } catch (Exception ignored) {}
+                try {
+                    parsed.dpi = Integer.parseInt(qMap.get("dpi"));
+                    parsed.dpiExplicit = true;
+                } catch (Exception ignored) {
+                }
+            }
+            if (qMap.containsKey("includeLayers"))
+                parsed.includeLayers = qMap.get("includeLayers");
+            if (qMap.containsKey("excludeLayers"))
+                parsed.excludeLayers = qMap.get("excludeLayers");
+            if (qMap.containsKey("monochrome"))
+                parsed.monochrome = "true".equalsIgnoreCase(qMap.get("monochrome"));
+            if (qMap.containsKey("background"))
+                parsed.background = qMap.get("background");
+            if (qMap.containsKey("dxfVersion") || qMap.containsKey("version")) {
+                parsed.dxfVersion = qMap.containsKey("dxfVersion") ? qMap.get("dxfVersion") : qMap.get("version");
             }
             if (qMap.containsKey("layers")) {
                 for (String l : qMap.get("layers").split(",")) {
-                    if (!l.trim().isEmpty()) parsed.targetLayers.add(l.trim());
+                    if (!l.trim().isEmpty())
+                        parsed.targetLayers.add(l.trim());
                 }
             }
         }
@@ -1224,13 +1551,15 @@ public class DxfServer {
             return true;
         }
         String head = content.length() > 4096 ? content.substring(0, 4096) : content;
-        return head.contains("SECTION") || head.contains("ENTITIES") || head.contains("HEADER") || head.contains("BLOCKS") || head.contains("TABLES") || content.contains("EOF");
+        return head.contains("SECTION") || head.contains("ENTITIES") || head.contains("HEADER")
+                || head.contains("BLOCKS") || head.contains("TABLES") || content.contains("EOF");
     }
 
     private static void parseMultipart(byte[] body, String contentType, ParsedUpload out) {
         String boundaryMarker = "--";
         int idx = contentType.toLowerCase().indexOf("boundary=");
-        if (idx == -1) return;
+        if (idx == -1)
+            return;
         String boundary = boundaryMarker + contentType.substring(idx + 9).trim();
         if (boundary.startsWith("\"") && boundary.endsWith("\"")) {
             boundary = boundary.substring(1, boundary.length() - 1);
@@ -1249,7 +1578,8 @@ public class DxfServer {
             }
 
             int headerEnd = findHeaderEnd(body, start, end);
-            if (headerEnd == -1) continue;
+            if (headerEnd == -1)
+                continue;
 
             String headerText = new String(body, start, headerEnd - start, StandardCharsets.UTF_8);
             int dataStart = headerEnd + 4; // Skip \r\n\r\n
@@ -1260,7 +1590,8 @@ public class DxfServer {
 
             byte[] partBytes = Arrays.copyOfRange(body, dataStart, dataEnd);
 
-            if (headerText.contains("filename=") || headerText.contains("name=\"file\"") || headerText.contains("name=\"files\"")) {
+            if (headerText.contains("filename=") || headerText.contains("name=\"file\"")
+                    || headerText.contains("name=\"files\"")) {
                 String partFilename = "upload";
                 int fnIdx = headerText.indexOf("filename=\"");
                 if (fnIdx != -1) {
@@ -1281,11 +1612,13 @@ public class DxfServer {
             } else if (headerText.contains("name=\"layers\"")) {
                 String val = new String(partBytes, StandardCharsets.UTF_8).trim();
                 for (String l : val.split(",")) {
-                    if (!l.trim().isEmpty()) out.targetLayers.add(l.trim());
+                    if (!l.trim().isEmpty())
+                        out.targetLayers.add(l.trim());
                 }
             } else if (headerText.contains("name=\"format\"")) {
                 out.format = new String(partBytes, StandardCharsets.UTF_8).trim();
-                if ("json".equalsIgnoreCase(out.format)) out.returnJson = true;
+                if ("json".equalsIgnoreCase(out.format))
+                    out.returnJson = true;
             } else if (headerText.contains("name=\"level\"")) {
                 out.compressLevel = new String(partBytes, StandardCharsets.UTF_8).trim();
             } else if (headerText.contains("name=\"hatchMode\"") || headerText.contains("name=\"hatch\"")) {
@@ -1301,33 +1634,64 @@ public class DxfServer {
             } else if (headerText.contains("name=\"orientation\"")) {
                 out.orientation = new String(partBytes, StandardCharsets.UTF_8).trim();
             } else if (headerText.contains("name=\"customWidth\"")) {
-                try { out.customWidth = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim()); } catch (Exception ignored) {}
+                try {
+                    out.customWidth = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim());
+                } catch (Exception ignored) {
+                }
             } else if (headerText.contains("name=\"customHeight\"")) {
-                try { out.customHeight = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim()); } catch (Exception ignored) {}
+                try {
+                    out.customHeight = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim());
+                } catch (Exception ignored) {
+                }
             } else if (headerText.contains("name=\"angle\"")) {
-                try { out.angle = Integer.parseInt(new String(partBytes, StandardCharsets.UTF_8).trim()); } catch (Exception ignored) {}
+                try {
+                    out.angle = Integer.parseInt(new String(partBytes, StandardCharsets.UTF_8).trim());
+                } catch (Exception ignored) {
+                }
             } else if (headerText.contains("name=\"stampText\"") || headerText.contains("name=\"text\"")) {
                 out.stampText = new String(partBytes, StandardCharsets.UTF_8).trim();
             } else if (headerText.contains("name=\"stampPosition\"") || headerText.contains("name=\"position\"")) {
                 out.stampPosition = new String(partBytes, StandardCharsets.UTF_8).trim();
             } else if (headerText.contains("name=\"stampOpacity\"") || headerText.contains("name=\"opacity\"")) {
-                try { out.stampOpacity = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim()); } catch (Exception ignored) {}
+                try {
+                    out.stampOpacity = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim());
+                } catch (Exception ignored) {
+                }
             } else if (headerText.contains("name=\"stampFontSize\"") || headerText.contains("name=\"fontSize\"")) {
-                try { out.stampFontSize = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim()); } catch (Exception ignored) {}
+                try {
+                    out.stampFontSize = Float.parseFloat(new String(partBytes, StandardCharsets.UTF_8).trim());
+                } catch (Exception ignored) {
+                }
             } else if (headerText.contains("name=\"stampColor\"") || headerText.contains("name=\"color\"")) {
                 out.stampColor = new String(partBytes, StandardCharsets.UTF_8).trim();
             } else if (headerText.contains("name=\"stampBorder\"") || headerText.contains("name=\"border\"")) {
                 out.stampBorder = !"false".equalsIgnoreCase(new String(partBytes, StandardCharsets.UTF_8).trim());
+            } else if (headerText.contains("name=\"includeLayers\"")) {
+                out.includeLayers = new String(partBytes, StandardCharsets.UTF_8).trim();
+            } else if (headerText.contains("name=\"excludeLayers\"")) {
+                out.excludeLayers = new String(partBytes, StandardCharsets.UTF_8).trim();
+            } else if (headerText.contains("name=\"monochrome\"")) {
+                out.monochrome = "true".equalsIgnoreCase(new String(partBytes, StandardCharsets.UTF_8).trim());
+            } else if (headerText.contains("name=\"background\"")) {
+                out.background = new String(partBytes, StandardCharsets.UTF_8).trim();
+            } else if (headerText.contains("name=\"dxfVersion\"") || headerText.contains("name=\"version\"")) {
+                out.dxfVersion = new String(partBytes, StandardCharsets.UTF_8).trim();
+            } else if (headerText.contains("name=\"dpi\"")) {
+                try {
+                    out.dpi = Integer.parseInt(new String(partBytes, StandardCharsets.UTF_8).trim());
+                    out.dpiExplicit = true;
+                } catch (Exception ignored) {
+                }
             }
         }
     }
 
     private static List<Integer> findOccurrences(byte[] source, byte[] target) {
         List<Integer> list = new ArrayList<>();
-        outer:
-        for (int i = 0; i <= source.length - target.length; i++) {
+        outer: for (int i = 0; i <= source.length - target.length; i++) {
             for (int j = 0; j < target.length; j++) {
-                if (source[i + j] != target[j]) continue outer;
+                if (source[i + j] != target[j])
+                    continue outer;
             }
             list.add(i);
         }
@@ -1356,7 +1720,8 @@ public class DxfServer {
                 } else if (!pair.isEmpty()) {
                     map.put(URLDecoder.decode(pair, "UTF-8"), "");
                 }
-            } catch (UnsupportedEncodingException ignored) {}
+            } catch (UnsupportedEncodingException ignored) {
+            }
         }
         return map;
     }
@@ -1365,11 +1730,13 @@ public class DxfServer {
         Headers h = exchange.getResponseHeaders();
         h.set("Access-Control-Allow-Origin", "*");
         h.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-        h.set("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Requested-With, X-Filename, X-Target-Layers, X-Output-Format, X-Compression-Level");
+        h.set("Access-Control-Allow-Headers",
+                "Content-Type, Accept, Authorization, X-Requested-With, X-Filename, X-Target-Layers, X-Output-Format, X-Compression-Level");
     }
 
     private static void sendError(HttpExchange exchange, int status, String code, String message) throws IOException {
-        String json = "{\"error\":\"" + escapeJson(message) + "\",\"code\":\"" + escapeJson(code) + "\",\"status\":" + status + "}";
+        String json = "{\"error\":\"" + escapeJson(message) + "\",\"code\":\"" + escapeJson(code) + "\",\"status\":"
+                + status + "}";
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
         exchange.sendResponseHeaders(status, bytes.length);
@@ -1378,37 +1745,50 @@ public class DxfServer {
         }
     }
 
-    private static void logOp(String op, String reqId, int status, long durationMs, long inBytes, long outBytes, String note) {
+    private static void logOp(String op, String reqId, int status, long durationMs, long inBytes, long outBytes,
+            String note) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
         sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
         System.out.println(String.format(
-            "[%s] [OP=%s] [REQ=%s] [STATUS=%d] [DURATION_MS=%d] [IN_BYTES=%d] [OUT_BYTES=%d]%s",
-            sdf.format(new Date()),
-            op,
-            reqId,
-            status,
-            durationMs,
-            inBytes,
-            outBytes,
-            (note != null && !note.isEmpty()) ? " " + note : ""
-        ));
+                "[%s] [OP=%s] [REQ=%s] [STATUS=%d] [DURATION_MS=%d] [IN_BYTES=%d] [OUT_BYTES=%d]%s",
+                sdf.format(new Date()),
+                op,
+                reqId,
+                status,
+                durationMs,
+                inBytes,
+                outBytes,
+                (note != null && !note.isEmpty()) ? " " + note : ""));
     }
 
     private static String getMimeType(String path) {
         String lower = path.toLowerCase();
-        if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html; charset=UTF-8";
-        if (lower.endsWith(".css")) return "text/css; charset=UTF-8";
-        if (lower.endsWith(".js")) return "application/javascript; charset=UTF-8";
-        if (lower.endsWith(".json")) return "application/json; charset=UTF-8";
-        if (lower.endsWith(".svg")) return "image/svg+xml";
-        if (lower.endsWith(".png")) return "image/png";
-        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
-        if (lower.endsWith(".ico")) return "image/x-icon";
-        if (lower.endsWith(".dxf")) return "application/dxf";
-        if (lower.endsWith(".dwg")) return "application/acad";
-        if (lower.endsWith(".pdf")) return "application/pdf";
-        if (lower.endsWith(".xml")) return "application/xml; charset=UTF-8";
-        if (lower.endsWith(".txt")) return "text/plain; charset=UTF-8";
+        if (lower.endsWith(".html") || lower.endsWith(".htm"))
+            return "text/html; charset=UTF-8";
+        if (lower.endsWith(".css"))
+            return "text/css; charset=UTF-8";
+        if (lower.endsWith(".js"))
+            return "application/javascript; charset=UTF-8";
+        if (lower.endsWith(".json"))
+            return "application/json; charset=UTF-8";
+        if (lower.endsWith(".svg"))
+            return "image/svg+xml";
+        if (lower.endsWith(".png"))
+            return "image/png";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg"))
+            return "image/jpeg";
+        if (lower.endsWith(".ico"))
+            return "image/x-icon";
+        if (lower.endsWith(".dxf"))
+            return "application/dxf";
+        if (lower.endsWith(".dwg"))
+            return "application/acad";
+        if (lower.endsWith(".pdf"))
+            return "application/pdf";
+        if (lower.endsWith(".xml"))
+            return "application/xml; charset=UTF-8";
+        if (lower.endsWith(".txt"))
+            return "text/plain; charset=UTF-8";
         return "application/octet-stream";
     }
 
@@ -1433,7 +1813,8 @@ public class DxfServer {
         while ((nRead = is.read(data, 0, data.length)) != -1) {
             total += nRead;
             if (total > maxBytes) {
-                throw new PayloadTooLargeException("Upload size exceeds maximum allowed limit of " + (maxBytes / (1024 * 1024)) + " MB.");
+                throw new PayloadTooLargeException(
+                        "Upload size exceeds maximum allowed limit of " + (maxBytes / (1024 * 1024)) + " MB.");
             }
             buffer.write(data, 0, nRead);
         }
@@ -1441,7 +1822,8 @@ public class DxfServer {
     }
 
     private static String escapeJson(String s) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.replace("\\", "\\\\")
                 .replace("\"", "\\\"")
                 .replace("\b", "\\b")
@@ -1461,7 +1843,8 @@ public class DxfServer {
                 "0\nLAYER\n2\nDOORS\n70\n0\n62\n1\n6\nCONTINUOUS\n0\n" +
                 "0\nENDTAB\n0\nENDSEC\n" +
                 "0\nSECTION\n2\nENTITIES\n" +
-                "0\nLWPOLYLINE\n8\nWALLS\n90\n4\n70\n1\n10\n0.0\n20\n0.0\n10\n600.0\n20\n0.0\n10\n600.0\n20\n400.0\n10\n0.0\n20\n400.0\n" +
+                "0\nLWPOLYLINE\n8\nWALLS\n90\n4\n70\n1\n10\n0.0\n20\n0.0\n10\n600.0\n20\n0.0\n10\n600.0\n20\n400.0\n10\n0.0\n20\n400.0\n"
+                +
                 "0\nLINE\n8\nWALLS\n10\n300.0\n20\n0.0\n11\n300.0\n21\n400.0\n" +
                 "0\nHATCH\n8\nPARKING\n2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n3\n72\n0\n73\n1\n93\n4\n" +
                 "10\n50.0\n20\n50.0\n10\n250.0\n20\n50.0\n10\n250.0\n20\n180.0\n10\n50.0\n20\n180.0\n" +

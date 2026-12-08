@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DWG to DXF Converter – Choose DXF Version (R12–2018) | CADConvert</title>
+  <meta name="description" content="Convert native AutoCAD DWG binary files to open ASCII DXF format. Choose target DXF version (R12, 2000, 2007, 2013, 2018) in memory.">
+  <link rel="canonical" href="https://docconvert.net/dwg-to-dxf">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which DXF versions are selectable?","acceptedAnswer":{"@type":"Answer","text":"You can select R12, 2000, 2007, 2013 (default), or 2018."}},{"@type":"Question","name":"Which version is best for CNC routers or laser cutters?","acceptedAnswer":{"@type":"Answer","text":"R12 or 2000 DXF offers the widest compatibility with older CAM and CNC post-processors."}},{"@type":"Question","name":"Can I batch convert multiple DWG files to DXF?","acceptedAnswer":{"@type":"Answer","text":"Yes, drop multiple .dwg files and download all converted .dxf files in a ZIP archive."}},{"@type":"Question","name":"Is the converted DXF readable by AutoCAD and LibreCAD?","acceptedAnswer":{"@type":"Answer","text":"Yes, standard ASCII DXF output opens in AutoCAD, LibreCAD, QCAD, and CADConvert."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DWG to DXF Converter – Choose DXF Version (R12–2018)","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://docconvert.net/dwg-to-dxf","description":"Convert native AutoCAD DWG binary files to open ASCII DXF format. Choose target DXF version (R12, 2000, 2007, 2013, 2018) in memory."}</script>
+</head>
+<body>
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label="CADConvert Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16L12 8L16 16"/><path d="M9.5 13.5h5"/></svg>
+      </span>
+      <span>CADConvert</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="/dxf-to-pdf" class="nav-link is-active">Converters</a>
+      <a href="/tools" class="nav-link">Drawing set tools</a>
+      <a href="/tools#api-section" class="nav-link">REST API</a>
+      <a href="/privacy" class="nav-link">Privacy</a>
+    </nav>
+    <div class="trust-pill">
+      <span class="trust-dot" aria-hidden="true"></span>
+      <span>No sign-up · files never stored</span>
+    </div>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- 2. Hero -->
+  <section class="hero-wrap">
+    <div class="hero-grid-layer grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content fade">
+      <div class="news-pill">
+        <span class="news-badge">New</span>
+        <span>LibreDWG translator · Target R12, 2000, 2007, 2013, or 2018 DXF</span>
+      </div>
+      <h1 class="hero-title">DWG to DXF Converter – Choose DXF Version (R12–2018)</h1>
+      <p class="hero-desc">Translate proprietary AutoCAD DWG binary files into open ASCII DXF drawings compatible with CNC routers, CAM tools, and legacy CAD.</p>
+    </div>
+  </section>
+
+  <!-- 3. Tool Row -->
+  <section class="tool-section" id="tool-workspace" data-tool="cad" data-endpoint="/api/convert/dwg-to-dxf" data-ext="dxf" data-mime="application/dxf" aria-label="DWG to DXF Converter – Choose DXF Version (R12–2018) Workspace">
+    <div class="container">
+      <div class="tool-row">
+        <div class="upload-col">
+          <div class="beam">
+            <div class="beam-inner upload-card-inner">
+              <div id="drop-zone" class="drop">
+                <input type="file" id="file-input" class="sr-only" aria-label="Upload files" accept=".dwg" multiple>
+                <div class="cloud" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div class="drop-title">Drop DWG files here</div>
+                <div class="drop-limits">Supports .dwg up to 25 MB · Requires LibreDWG runtime</div>
+                <div class="drop-actions">
+                  
+                  <button type="button" id="btn-choose" class="btn btn-outline">Choose DWG files</button>
+                </div>
+              </div>
+
+              <div id="queue-block" class="queue-block" hidden>
+                <div class="queue-head">
+                  <span class="queue-label">Queue</span>
+                  <span id="queue-counter" class="queue-counter">0 of 0 done</span>
+                </div>
+                <div id="queue-rows" class="queue-rows"></div>
+              </div>
+
+              
+
+              <div class="upload-footer">
+                <span class="memory-note">Processed in memory &middot; deleted after download</span>
+                <div class="footer-btns">
+                  <button type="button" id="btn-clear" class="btn btn-outline btn-sm" hidden>Clear</button>
+                  <button type="button" id="btn-download-all" class="btn btn-black btn-sm" hidden>Download all (ZIP)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="options-col" aria-label="Tool Options">
+          <div class="options-card lift">
+  <h2 class="options-title">Conversion options</h2>
+  
+  
+  <div class="opt-group">
+    <span class="opt-label">Output DXF version</span>
+    <div id="opt-dxf-version" class="segmented" role="group" aria-label="DXF output version">
+      <button type="button" class="seg-btn" data-value="R12" aria-pressed="false">R12</button>
+      <button type="button" class="seg-btn" data-value="2000" aria-pressed="false">2000</button>
+      <button type="button" class="seg-btn" data-value="2007" aria-pressed="false">2007</button>
+      <button type="button" class="seg-btn is-active" data-value="2013" aria-pressed="true">2013</button>
+      <button type="button" class="seg-btn" data-value="2018" aria-pressed="false">2018</button>
+    </div>
+    <p class="opt-note">AutoCAD 2013 is recommended for modern CAD tools; choose R12 or 2000 for legacy CNC/CAM software.</p>
+  </div>
+  
+  <button type="button" id="btn-run-tool" class="btn btn-primary btn-full">Convert DWG to DXF</button>
+</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Feature Line -->
+  <section class="container" aria-label="Key capabilities">
+    <div class="feature-line">
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Selectable DXF version</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>R12 for legacy CNC/CAM</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>2013 default compatibility</span>
+      </div>
+      <div class="feature-chip">
+        <span class="feature-check" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span>Zero disk retention</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Related Tools -->
+  <section class="section-block" aria-labelledby="related-heading">
+    <div class="container">
+      <h2 id="related-heading" class="section-heading">Related drawing set tools</h2>
+      <p class="section-sub">Chain your converted CAD sheets directly into layout, stamping, and portal optimization.</p>
+      <div class="related-grid">
+        <a href="/dwg-to-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-dwg">DWG</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">DWG to Vector PDF</div>
+          <p class="tool-card-desc">Decode native AutoCAD DWG binary files directly into clean vector PDFs.</p>
+        </a>
+        <a href="/dwg-to-svg" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-dwg">DWG</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-svg">SVG</span>
+          </div>
+          <div class="tool-card-title">DWG to Layered SVG</div>
+          <p class="tool-card-desc">Translate AutoCAD DWG binaries directly into layered scalable SVG.</p>
+        </a>
+        <a href="/dxf-to-pdf" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-dxf">DXF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-pdf">PDF</span>
+          </div>
+          <div class="tool-card-title">DXF to Vector PDF</div>
+          <p class="tool-card-desc">Convert AutoCAD DXF drawings into crisp, scale-accurate vector PDF sheets.</p>
+        </a>
+        <a href="/dxf-to-svg" class="tool-card lift">
+          <div class="badge-pair">
+            <span class="badge badge-dxf">DXF</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge badge-svg">SVG</span>
+          </div>
+          <div class="tool-card-title">DXF to Layered SVG</div>
+          <p class="tool-card-desc">Export web-ready, laser-cutting vector SVG with &lt;g&gt; CAD layer groups.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Use Cases & Before/After -->
+  <section class="section-block" aria-labelledby="usecases-heading">
+    <div class="container">
+      <h2 id="usecases-heading" class="section-heading">When to convert DWG to DXF</h2>
+      <p class="section-sub">Bridge modern AutoCAD binaries to open-source CAD, CNC plasma tables, and older software.</p>
+      <div class="usecases-grid">
+        <div class="usecase-card lift">
+          <span class="usecase-num">01</span>
+          <h3 class="usecase-title">Legacy CNC &amp; CAM controllers</h3>
+          <p class="usecase-desc">Downgrade modern DWG files to R12 or 2000 DXF required by older machine controllers.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">02</span>
+          <h3 class="usecase-title">Open-source CAD editing</h3>
+          <p class="usecase-desc">Open proprietary DWG files cleanly in LibreCAD, QCAD, or FreeCAD.</p>
+        </div>
+        <div class="usecase-card lift">
+          <span class="usecase-num">03</span>
+          <h3 class="usecase-title">Automated geometry parsing</h3>
+          <p class="usecase-desc">Convert binary DWG into human-readable ASCII DXF group codes for downstream scripts.</p>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-grid">
+          <div class="compare-frame">
+            <span class="compare-tag">INPUT · BINARY DWG</span>
+            <img src="/assets/cad_vector_preview.png" alt="AutoCAD DWG binary" width="520" height="220" loading="lazy">
+          </div>
+          <div class="compare-frame">
+            <span class="compare-tag">OUTPUT · ASCII DXF (R12–2018)</span>
+            <img src="/assets/before_a4.png" alt="Converted ASCII DXF verified by parser" width="520" height="220" loading="lazy">
+          </div>
+        </div>
+        <p class="compare-caption">Translated via LibreDWG dwg2dxf in ephemeral memory with immediate temp cleanup.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="section-block" aria-labelledby="faq-heading">
+    <div class="container faq-wrap">
+      <h2 id="faq-heading" class="section-heading" style="text-align:center;margin-bottom:24px;">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which DXF versions are selectable?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">You can select R12, 2000, 2007, 2013 (default), or 2018.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which version is best for CNC routers or laser cutters?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">R12 or 2000 DXF offers the widest compatibility with older CAM and CNC post-processors.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can I batch convert multiple DWG files to DXF?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Yes, drop multiple .dwg files and download all converted .dxf files in a ZIP archive.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Is the converted DXF readable by AutoCAD and LibreCAD?</span>
+            <svg class="plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </summary>
+          <p class="faq-answer">Yes, standard ASCII DXF output opens in AutoCAD, LibreCAD, QCAD, and CADConvert.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="preview-title">Sheet Preview</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="btn-preview-dl" class="btn btn-primary btn-sm">Download PDF</button>
+        <button type="button" id="btn-close-preview" class="icon-btn" aria-label="Close preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <img id="preview-img" src="" alt="Converted PDF page preview">
+    </div>
+  </div>
+</div>
+<footer class="site-footer" role="contentinfo">
+  <div class="container footer-inner">
+    <span>&copy; 2026 CADConvert · 100% in-memory CAD &amp; drawing set tools</span>
+    <div class="footer-links">
+      <a href="/tools">All tools</a>
+      <a href="/tools#api-section">REST API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>
